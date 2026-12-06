@@ -171,7 +171,7 @@ function backup(){document.querySelector('#backup-text').value=WordGame.backup()
 document.querySelector('#backup').onclick=backup;document.querySelector('#close-backup').onclick=()=>document.querySelector('#backup-dialog').close();
 document.querySelector('#download-backup').onclick=()=>{const a=document.createElement('a');a.download='刘晓艳行动_学习存档_'+new Date().toISOString().slice(0,10)+'.json';a.href=URL.createObjectURL(new Blob([document.querySelector('#backup-text').value],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
 document.querySelector('#landscape').onclick=landscape;
-const learningFile='learning.js?v=goal1',engineFile='index.js?v=085e27ee7fdc036a';
+const learningFile='learning.js?v=ielts1',engineFile='index.js?v=085e27ee7fdc036a';
 // Inlined into the published landing page so the first tap can arrive before either runtime.
 let engine, attemptActive=false, engineStarted=false, launchError=false, resourceError=false, saveConnected=false;
 const overlay=document.querySelector('#loading'),errorLine=document.querySelector('#error');
