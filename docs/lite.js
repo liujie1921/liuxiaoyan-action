@@ -12,7 +12,7 @@
 
   const S = {
     st: null,
-    view: 'boot',       // boot | home | study | summary
+    view: 'boot',       // boot | home | memory | study | summary
     plan: loadPlan(),
     timer: null,
     lastTick: 0,
@@ -159,7 +159,7 @@
     S.msg = '';
 
     app.innerHTML =
-      '<div class="top"><h1>背单词</h1><a href="full.html">旧版完整界面</a></div>' +
+      topHtml('home') +
       msgHtml +
       '<div class="stats">' +
         '<div class="stat"><div class="k">今日</div><div class="v">' + count + '<small> / ' + goal + ' 词</small></div></div>' +
@@ -196,6 +196,7 @@
       '<div class="note" style="margin-top:14px">雅思词汇真经与你自己的词书按同一个单词同步进度：在真经里学过的词，出现在自定义词书里时同样算已学；反过来也一样。</div>';
 
     bindHome(daily);
+    bindNav();
   }
 
   function bindHome(daily) {
@@ -276,6 +277,225 @@
     if (diff) diff.addEventListener('change', () => {
       try { S.st = cmd('study_settings', { difficulty: diff.value }); S.msg = '已切换词汇范围。'; renderHome(); }
       catch (e) { S.msg = '切换失败：' + e.message; renderHome(); }
+    });
+  }
+
+  /* ============================== 顶部导航 ============================== */
+  function topHtml(active) {
+    const m = (S.st && S.st.memory) || {};
+    const due = Number(m.due) || 0;
+    return '<div class="top"><h1>背单词</h1><a href="full.html">旧版完整界面</a></div>' +
+      '<div class="tabs" role="tablist">' +
+        '<button type="button" role="tab" class="tab' + (active === 'home' ? ' active' : '') + '" data-nav="home" aria-selected="' + (active === 'home' ? 'true' : 'false') + '">今日学习</button>' +
+        '<button type="button" role="tab" class="tab' + (active === 'memory' ? ' active' : '') + '" data-nav="memory" aria-selected="' + (active === 'memory' ? 'true' : 'false') + '">记忆曲线' + (due > 0 ? '<em>' + due + ' 到期</em>' : '') + '</button>' +
+      '</div>';
+  }
+  function bindNav() {
+    app.querySelectorAll('[data-nav]').forEach(btn => btn.addEventListener('click', () => {
+      if (btn.dataset.nav === 'memory') {
+        try { refresh(); } catch (_) { /* ignore */ }
+        S.msg = '';
+        renderMemory();
+      } else {
+        try { refresh(); } catch (_) { /* ignore */ }
+        S.msg = '';
+        renderHome();
+      }
+    }));
+  }
+
+  /* ============================== 记忆曲线 / 到期复习 ============================== */
+  const RATING_LABEL = { 1: '重来', 2: '困难', 3: '良好', 4: '简单' };
+
+  /** 服务端估算的遗忘曲线（不再复习时的保持率 % × 天数），只画点不做外推。 */
+  function curveSvg(detail, target) {
+    const W = 640, H = 236, L = 50, R = 16, T = 18, B = 36;
+    const iw = W - L - R, ih = H - T - B;
+    const horizon = Math.max(1, Number(detail.horizon) || 1);
+    const xOf = d => L + Math.min(1, Math.max(0, Number(d) / horizon)) * iw;
+    const yOf = r => T + (1 - Math.min(1, Math.max(0, Number(r)))) * ih;
+    let g = '';
+    for (const pct of [100, 50, 0]) {
+      const yy = T + (1 - pct / 100) * ih;
+      g += '<line x1="' + L + '" y1="' + yy.toFixed(1) + '" x2="' + (W - R) + '" y2="' + yy.toFixed(1) + '" stroke="#e4e1d7" stroke-width="1"/>' +
+        '<text x="' + (L - 8) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="end" font-size="12" fill="#74776f">' + pct + '%</text>';
+    }
+    const ty = yOf(target);
+    g += '<line x1="' + L + '" y1="' + ty.toFixed(1) + '" x2="' + (W - R) + '" y2="' + ty.toFixed(1) + '" stroke="#c8452c" stroke-opacity=".6" stroke-dasharray="6 5" stroke-width="1.3"/>' +
+      '<text x="' + (W - R) + '" y="' + (ty - 7).toFixed(1) + '" text-anchor="end" font-size="11.5" fill="#c8452c">' + Math.round(target * 100) + '% 复习目标</text>';
+    const curve = (Array.isArray(detail.curve) ? detail.curve : []).filter(p => p && Number.isFinite(Number(p.day)) && Number.isFinite(Number(p.r)));
+    const pts = curve.map(p => xOf(p.day).toFixed(1) + ',' + yOf(p.r).toFixed(1)).join(' ');
+    const last = curve[curve.length - 1];
+    if (last) {
+      g += '<polygon points="' + L + ',' + (T + ih) + ' ' + pts + ' ' + xOf(last.day).toFixed(1) + ',' + (T + ih) + '" fill="#2e7d5a" fill-opacity=".07"/>' +
+        '<polyline fill="none" stroke="#2e7d5a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="' + pts + '"/>';
+    }
+    for (let i = 0; i <= 4; i++) {
+      const dd = horizon * i / 4, xx = L + iw * i / 4;
+      const lab = dd >= 10 ? String(Math.round(dd)) : String(Math.round(dd * 10) / 10);
+      g += '<text x="' + xx.toFixed(1) + '" y="' + (H - 10) + '" text-anchor="' + (i === 0 ? 'start' : i === 4 ? 'end' : 'middle') + '" font-size="11.5" fill="#74776f">' + (i === 4 ? lab + ' 天' : lab) + '</text>';
+    }
+    if (detail.retention != null) {
+      const mx = xOf(detail.elapsed).toFixed(1), my = yOf(detail.retention).toFixed(1);
+      // 点在右半边时把「现在 xx%」放到点的左上方，避免和右上角的「复习目标」标签叠在一起
+      const nearRight = Number(mx) > W * 0.5;
+      const lx = nearRight ? Number(mx) - 12 : Number(mx) + 10;
+      const ly = Math.max(T + 12, Number(my) - 10);
+      g += '<circle cx="' + mx + '" cy="' + my + '" r="9" fill="#1d1e1b" fill-opacity=".12"/>' +
+        '<circle cx="' + mx + '" cy="' + my + '" r="4.5" fill="#1d1e1b"/>' +
+        '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '"' + (nearRight ? ' text-anchor="end"' : '') + ' font-size="11.5" fill="#1d1e1b">现在 ' + Math.round(Number(detail.retention) * 100) + '%</text>';
+    }
+    return '<svg class="curve" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="遗忘曲线估算图">' + g + '</svg>';
+  }
+
+  function renderMemory() {
+    stopTimer();
+    document.body.classList.remove('urgent');
+    S.view = 'memory';
+    const st = S.st || {};
+    const m = st.memory || {};
+    const rows = Array.isArray(m.rows) ? m.rows : [];
+    const forecast = Array.isArray(m.forecast) ? m.forecast : [];
+    const detail = m.detail || null;
+    const seen = Number(m.seen) || 0, due = Number(m.due) || 0, stable = Number(m.stable) || 0;
+    const needsRecall = Number(m.needsRecall) || 0;
+    const page = Number(m.page) || 0, pages = Math.max(1, Number(m.pages) || 1);
+    const target = Number(m.targetRetention) || 0.9;
+    const resumable = !!(st.state && !st.result && !st.finalFeedback);
+    const msgHtml = S.msg ? '<div class="msg">' + esc(S.msg) + '</div>' : '';
+    S.msg = '';
+
+    /* ---- 选中词详情 + 遗忘曲线 ---- */
+    let detailHtml;
+    if (detail) {
+      const hasCurve = Array.isArray(detail.curve) && detail.curve.length > 1;
+      const flatMeaning = String(detail.meaning || '').replace(/\n+/g, ' / ');
+      const hist = Array.isArray(detail.history) ? detail.history.slice() : [];
+      hist.reverse();
+      const histHtml = hist.length
+        ? '<div class="mem-history"><div class="mh-title">最近复习</div>' + hist.map(h => {
+            const at = new Date(h.at);
+            const when = isNaN(at.getTime()) ? '' : ((at.getMonth() + 1) + '/' + at.getDate() + ' ' + String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0'));
+            const rating = Number(h.rating) || 0;
+            return '<div class="mh-row"><span>' + esc(when) + '</span><span>' + (h.independent ? '独立回忆' : '有提示') + '</span>' +
+              '<span class="mh-rate r' + rating + '">' + esc(RATING_LABEL[rating] || '') + '</span>' +
+              (h.before != null ? '<span class="mh-before">复习前约 ' + Math.round(Number(h.before) * 100) + '%</span>' : '') + '</div>';
+          }).join('') + '</div>'
+        : '';
+      const hasDue = detail.dueAt && detail.dueAt !== '待安排';
+      const nextText = hasDue ? (detail.overdue ? '已到期' : '下次 ' + detail.dueAt) : '待安排';
+      const stCls = detail.overdue ? ' is-due' : (detail.stable ? ' is-stable' : '');
+      detailHtml =
+        '<div class="card mem-detail">' +
+          '<div class="mem-head">' +
+            '<div class="mem-title"><div class="mem-word">' + esc(detail.word) + '</div>' +
+              '<div class="mem-phon">' + (detail.phonetic ? '/' + esc(detail.phonetic) + '/' : '') + '</div></div>' +
+            '<div class="mem-when"><span class="mem-status' + stCls + '">' + esc(detail.status || '') + '</span>' +
+              '<div class="mem-next">' + esc(nextText) + '</div>' +
+              (detail.reviewIn ? '<div class="mem-in">' + esc(detail.reviewIn) + '</div>' : '') + '</div>' +
+          '</div>' +
+          '<div class="mem-meaning">' + esc(flatMeaning) + '</div>' +
+          (hasCurve
+            ? '<div class="mem-caption">不再复习时的模型估算 · 当前约 <b>' + (detail.retention != null ? Math.round(Number(detail.retention) * 100) : '—') + '%</b></div>' + curveSvg(detail, target)
+            : '<div class="mem-empty-curve">' + (detail.independent > 0
+                ? '这个词还缺独立的间隔回忆记录，暂时画不出个人遗忘曲线。到期后不看答案回忆出来，曲线就会出现。'
+                : '完成一次独立回忆（遮住释义拼写正确、且没有用提示）后，会在这里生成这个词的个人遗忘曲线。') + '</div>') +
+          '<div class="mem-stats">有效独立回忆 <b>' + (Number(detail.independent) || 0) + '</b> 次 · 跨 <b>' + (Number(detail.recallDays) || 0) + '</b> 天 · 间隔复习 <b>' + (Number(detail.spaced) || 0) + '</b> 次</div>' +
+          histHtml +
+        '</div>';
+    } else {
+      detailHtml = '<div class="card mem-detail"><div class="mem-none">还没有学习记录。先去学一组新词，这里会给出每个词的到期时间和遗忘曲线。</div></div>';
+    }
+
+    /* ---- 未来 7 天到期预测 ---- */
+    const maxCount = Math.max(1, ...forecast.map(f => Number(f.count) || 0));
+    const fcHtml = forecast.length
+      ? '<div class="forecast">' + forecast.map((f, i) => {
+          const c = Number(f.count) || 0;
+          const h = c > 0 ? Math.max(8, Math.round(c / maxCount * 100)) : 0;
+          const label = i === 0 ? '今天' : String(f.date || '').slice(5).replace('-', '/');
+          return '<div class="fc' + (i === 0 ? ' today' : '') + '" title="' + esc(f.date || '') + '：' + c + ' 词到期">' +
+            '<div class="fc-n">' + c + '</div><div class="fc-bar"><i style="height:' + h + '%"></i></div><div class="fc-d">' + esc(label) + '</div></div>';
+        }).join('') + '</div>'
+      : '<div class="mem-none">暂无排期。</div>';
+
+    /* ---- 排期列表 ---- */
+    const rowsHtml = rows.length
+      ? rows.map(r => {
+          const sel = detail && detail.id === r.id;
+          const stCls = r.overdue ? ' is-due' : (r.stable ? ' is-stable' : '');
+          const again = r.overdue ? ' · 可重学' : '';
+          return '<button type="button" class="mem-row' + (sel ? ' selected' : '') + (r.overdue ? ' overdue' : '') + '" data-mem="' + esc(r.id) + '" aria-pressed="' + (sel ? 'true' : 'false') + '">' +
+            '<span class="mw"><b>' + esc(r.word) + '</b><span class="mm">' + esc(String(r.meaning || '').replace(/\n+/g, ' / ')) + '</span></span>' +
+            '<span class="mr"><span class="mem-status' + stCls + '">' + esc(r.status || '') + '</span><span class="mt">' + esc(r.reviewIn || '') + again + '</span></span>' +
+            '</button>';
+        }).join('')
+      : '<div class="mem-none">当前词书还没有已学单词，先学一组再来。</div>';
+    const pagerHtml = rows.length && pages > 1
+      ? '<div class="pager">' +
+          '<button type="button" class="btn small" id="mem-prev"' + (page <= 0 ? ' disabled' : '') + '>‹ 上一页</button>' +
+          '<span class="pg">' + (page + 1) + ' / ' + pages + '</span>' +
+          '<button type="button" class="btn small" id="mem-next"' + (page >= pages - 1 ? ' disabled' : '') + '>下一页 ›</button></div>'
+      : '';
+
+    const bookName = detail ? (m.book || '') : (m.book || '');
+    app.innerHTML =
+      topHtml('memory') + msgHtml +
+      '<div class="section-label">记忆曲线 · ' + esc(bookName) + '</div>' +
+      '<div class="stats mem-stats-grid">' +
+        '<div class="stat"><div class="k">已学</div><div class="v">' + seen + '<small> 词</small></div></div>' +
+        '<div class="stat"><div class="k">到期复习</div><div class="v"' + (due > 0 ? ' style="color:var(--accent)"' : '') + '>' + due + '<small> 词</small></div></div>' +
+        '<div class="stat"><div class="k">较稳定</div><div class="v">' + stable + '<small> 词</small></div></div>' +
+      '</div>' +
+      detailHtml +
+      '<div class="section-label">未来 7 天 · 到期预测</div>' +
+      '<div class="card">' + fcHtml +
+        '<div class="note" style="margin-top:14px">按 FSRS 记忆模型（目标保持率 ' + Math.round(target * 100) + '%）估算的复习排期，不是实测记忆率；每次独立回忆后会按你的反馈重新计算。曲线、历史与排期都存在原有学习存档里。</div></div>' +
+      '<div class="section-label">复习排期 · 共 ' + seen + ' 词' + (pages > 1 ? '（第 ' + (page + 1) + ' / ' + pages + ' 页）' : '') + '</div>' +
+      '<div class="card mem-list">' + rowsHtml + pagerHtml +
+        '<div class="note">按到期时间从早到晚排列，红色为已到期；点任意一行查看它的遗忘曲线和最近复习记录。待独立回忆 ' + needsRecall + ' 词。</div></div>' +
+      '<div class="mem-actions">' +
+        '<button type="button" class="btn primary big" id="mem-review"' + (due > 0 || resumable ? '' : ' disabled') + '>' +
+          (resumable ? '继续未完成的学习' : (due > 0 ? '复习到期词 · ' + due + ' 词' : '当前没有到期词')) + '</button>' +
+        '<button type="button" class="btn big" id="mem-home">去今日学习 →</button>' +
+      '</div>' +
+      '<div class="tip">独立回忆成功才会把下次复习往后排；看答案、照抄或答错会按记忆模型更早安排重学。</div>';
+
+    bindNav();
+    bindMemory({ page, pages, resumable });
+  }
+
+  function bindMemory(ctx) {
+    app.querySelectorAll('[data-mem]').forEach(btn => btn.addEventListener('click', () => {
+      const y = window.scrollY;
+      try {
+        S.st = cmd('memory_select', { id: btn.dataset.mem });
+        renderMemory();
+        try { window.scrollTo(0, Math.min(y, Math.max(0, document.documentElement.scrollHeight - window.innerHeight))); } catch (_) { /* ignore */ }
+      } catch (e) { S.msg = '读取失败：' + e.message; renderMemory(); }
+    }));
+    const prev = $('#mem-prev'), next = $('#mem-next');
+    if (prev) prev.addEventListener('click', () => {
+      try { S.st = cmd('memory_page', { page: Math.max(0, ctx.page - 1) }); renderMemory(); }
+      catch (e) { S.msg = '翻页失败：' + e.message; renderMemory(); }
+    });
+    if (next) next.addEventListener('click', () => {
+      try { S.st = cmd('memory_page', { page: Math.min(ctx.pages - 1, ctx.page + 1) }); renderMemory(); }
+      catch (e) { S.msg = '翻页失败：' + e.message; renderMemory(); }
+    });
+    const rev = $('#mem-review');
+    if (rev) rev.addEventListener('click', () => {
+      try {
+        if (ctx.resumable) { enterStudy(); return; }
+        S.st = cmd('review_start');
+        enterStudy();
+      } catch (e) { S.msg = '无法开始复习：' + e.message; renderMemory(); }
+    });
+    const home = $('#mem-home');
+    if (home) home.addEventListener('click', () => {
+      S.msg = '';
+      try { refresh(); } catch (_) { /* ignore */ }
+      renderHome();
     });
   }
 

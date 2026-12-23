@@ -134,6 +134,62 @@ body.urgent .timer #timer-sec{color:var(--accent)}
 .sum-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .sum-actions .btn{flex:1;min-width:120px;text-align:center}
 
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:6px;background:#ecebe3;border-radius:12px;padding:4px;margin:0 0 16px}
+.tab{flex:1;border:none;background:none;border-radius:9px;padding:8px 10px;font-size:14.5px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px;transition:background .15s,color .15s}
+.tab.active{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.tab em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:0 7px;line-height:18px;font-variant-numeric:tabular-nums}
+
+/* ---------- memory / forgetting curve ---------- */
+.mem-detail{display:flex;flex-direction:column;gap:10px}
+.mem-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.mem-title{min-width:0}
+.mem-word{font-family:var(--serif);font-size:34px;font-weight:600;line-height:1.15;word-break:break-word}
+.mem-phon{color:var(--muted);font-size:14px;margin-top:3px;min-height:1em}
+.mem-when{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.mem-status{display:inline-block;font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;color:var(--muted);white-space:nowrap}
+.mem-status.is-due{color:var(--accent);border-color:#e9c3b8;background:var(--accent-soft)}
+.mem-status.is-stable{color:var(--ok);border-color:#bfdccb;background:var(--ok-soft)}
+.mem-next{font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
+.mem-in{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.mem-meaning{font-size:17px;font-weight:600;line-height:1.5;color:#2b2d29}
+.mem-caption{font-size:12.5px;color:var(--muted);margin-top:4px}
+.mem-caption b{color:var(--ink)}
+.curve{display:block;width:100%;height:auto;margin:2px 0}
+.mem-empty-curve{font-size:13.5px;color:var(--muted);background:#f6f3ea;border:1px dashed var(--line);border-radius:10px;padding:12px 14px;line-height:1.6}
+.mem-stats{font-size:13px;color:var(--muted);padding-top:8px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.mem-stats b{color:var(--ok);font-weight:650}
+.mem-none{font-size:13.5px;color:var(--muted);padding:6px 0}
+.mem-history{border-top:1px solid var(--line);padding-top:8px}
+.mh-title{font-size:12px;color:var(--muted);letter-spacing:.08em;margin-bottom:4px}
+.mh-row{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:12.5px;color:var(--muted);padding:3px 0;font-variant-numeric:tabular-nums}
+.mh-rate{font-weight:600}
+.mh-rate.r1{color:var(--accent)} .mh-rate.r2{color:#b07a1f} .mh-rate.r3{color:var(--ok)} .mh-rate.r4{color:#2f6f8f}
+.forecast{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end}
+.fc{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.fc-n{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}
+.fc.today .fc-n{color:var(--ok)}
+.fc-bar{height:78px;width:100%;max-width:34px;display:flex;align-items:flex-end;background:#efede4;border-radius:6px;overflow:hidden}
+.fc-bar i{display:block;width:100%;background:var(--ink);border-radius:6px 6px 0 0}
+.fc.today .fc-bar i{background:var(--ok)}
+.fc-d{font-size:11.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fc.today .fc-d{color:var(--ink);font-weight:600}
+.mem-list{padding-bottom:12px}
+.mem-row{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:none;border:none;border-top:1px solid var(--line);padding:10px 2px;border-radius:0}
+.mem-row:first-of-type{border-top:none}
+.mem-row:hover{background:#faf8f1}
+.mem-row.selected{background:var(--accent-soft);border-radius:8px;border-top-color:transparent;box-shadow:inset 0 0 0 1px #e9c3b8}
+.mem-row .mw{display:flex;flex-direction:column;min-width:0;flex:1}
+.mem-row .mw b{font-family:var(--serif);font-size:17px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mem-row .mm{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mem-row .mr{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0}
+.mem-row .mt{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mem-row.overdue .mt{color:var(--accent)}
+.btn.small{padding:5px 12px;font-size:13px;border-radius:8px}
+.pager{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px}
+.pager .pg{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.mem-actions{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+
 @media (max-width:520px){
   #app{padding:16px 14px 48px}
   .stats{gap:8px}
@@ -145,4 +201,10 @@ body.urgent .timer #timer-sec{color:var(--accent)}
   .plan-grid{grid-template-columns:1fr 1fr}
   .sum-grid{grid-template-columns:repeat(2,1fr)}
   .sum-head{font-size:30px}
+  .mem-word{font-size:29px}
+  .forecast{gap:4px}
+  .fc-bar{height:64px}
+  .fc-n{font-size:13.5px}
+  .fc-d{font-size:10.5px}
+  .mem-when{flex-direction:row;align-items:center;flex-wrap:wrap;gap:4px 8px;text-align:left}
 }

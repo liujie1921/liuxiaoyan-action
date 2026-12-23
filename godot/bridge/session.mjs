@@ -2,7 +2,7 @@ import './loader.mjs';
 import { readFileSync, writeFileSync, renameSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import {BOOKS,requireBook,bookPool,bookCatalog,allBookWords,lookupBuiltInMeaning,builtInWordId,WORD_DIFFICULTIES,wordsAtDifficulty} from './wordbooks.mjs';
+import {BOOKS,requireBook,bookPool,bookCatalog,allBookWords,lookupBuiltInMeaning,builtInWordId,WORD_DIFFICULTIES,wordsAtDifficulty,IELTS_BOOK_ID} from './wordbooks.mjs';
 import {activeCustomWords,attachCustomBook,customBookEditor,CUSTOM_BOOK_ID,editCustomBook,getCustomBook,hasCustomBook,normalizeCustomBook,previewCustomBook} from './custom-book.mjs';
 import {StudyPlanner,MAX_BATCH,MAX_GOAL} from './study.mjs';
 import {StudyMission} from './study-mission.mjs';
@@ -311,7 +311,13 @@ export class Session {
       if(!this.mission||!this.state?.outcome)throw Error('请先完成本轮学习，再复测薄弱词。');
       this.startStudy(true);
     }
-    if (action === 'review_start') {this.study.configure({source:'due',pos:'all',chapter:0,recall:true});this.startStudy();}
+    if (action === 'review_start') {
+      if(this.state&&!this.state.outcome)throw Error('请先完成当前行动，再开始复习到期词。');
+      const id=this.bookSettings.selected;
+      // 到期复习只取本书已到期的词：雅思真经覆盖整本书（不受当前单元限制），也不改写当前单元设置。
+      const planned=this.study.selection(id,this.profile,id===IELTS_BOOK_ID?{source:'due',pos:'all',recall:true,wholeBook:true}:{source:'due',pos:'all',chapter:0,recall:true});
+      this.startStudy(false,planned);
+    }
     if (action === 'memory_select') this.memoryWord=String(p.id??'');
     if (action === 'memory_page') this.memoryPage=Math.max(0,Math.floor(Number(p.page)||0));
     if (action === 'favorites_page') this.favoritesPage=Math.max(0,Math.floor(Number(p.page)||0));
