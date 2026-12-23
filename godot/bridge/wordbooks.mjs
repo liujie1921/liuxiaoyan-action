@@ -6,6 +6,15 @@ const read=name=>JSON.parse(readFileSync(new URL('../data/books/'+name,import.me
 for(const id of read('archived-words.json'))ARCHIVED_WORD_IDS.add(id);
 export const BOOKS=read('catalog.json');
 const pools=new Map(BOOKS.map(book=>[book.id,read(book.id+'.json')]));
+// 雅思词汇真经固定 22 个单元：按词表顺序均分，前 16 个单元 332 词，后 6 个单元 331 词。
+export const IELTS_UNIT_COUNT=22;
+export const IELTS_BOOK_ID='ielts';
+export function unitRanges(total,units=IELTS_UNIT_COUNT){
+  const n=Math.max(0,Math.floor(Number(total)||0)),base=Math.floor(n/units),extra=n%units,ranges=[];
+  let from=0;
+  for(let i=0;i<units;i++){const count=base+(i<extra?1:0);ranges.push([from,from+count]);from+=count;}
+  return ranges;
+}
 // The original engine intentionally reads its extensible StudyWord array at runtime.
 // Extend its contents without changing any source file, function or record schema.
 const known=new Set(WORDS.map(word=>word.id));
@@ -68,9 +77,19 @@ export function bookCatalog(profile,study=null){
   return books.map(book=>{
     const rows=allBookWords(book.id,profile),cards=study?.data.cards??{},now=study?.now()??new Date();
     const seen=w=>!!cards[w.id]||!!profile.words[w.id];
-    return {...book,basicCount:rows.filter(w=>matchesDifficulty(w,'basic')).length,seen:rows.filter(seen).length,
+    const value={...book,basicCount:rows.filter(w=>matchesDifficulty(w,'basic')).length,seen:rows.filter(seen).length,
       mastered:rows.filter(w=>(cards[w.id]?.stability??0)>=21||(profile.words[w.id]?.streak??0)>=3).length,
       due:rows.filter(w=>seen(w)&&new Date(cards[w.id]?.due??profile.words[w.id]?.due??0)<=now).length,
       preview:bookPool(book.id,profile,6).map(w=>({word:w.word,meaning:w.meaning,phonetic:w.phonetic}))};
+    if(book.id===IELTS_BOOK_ID){
+      value.unitCount=IELTS_UNIT_COUNT;
+      value.units=unitRanges(rows.length).map(([from,to],index)=>{
+        const slice=rows.slice(from,to);
+        return {index,from,to,count:slice.length,seen:slice.filter(seen).length,
+          mastered:slice.filter(w=>(cards[w.id]?.stability??0)>=21||(profile.words[w.id]?.streak??0)>=3).length,
+          due:slice.filter(w=>seen(w)&&new Date(cards[w.id]?.due??profile.words[w.id]?.due??0)<=now).length};
+      });
+    }
+    return value;
   });
 }

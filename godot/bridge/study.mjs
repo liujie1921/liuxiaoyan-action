@@ -1,7 +1,7 @@
 import {existsSync,readFileSync,writeFileSync,renameSync,mkdirSync} from 'node:fs';
 import {dirname} from 'node:path';
 import {fsrs,createEmptyCard,Rating} from '../vendor/ts-fsrs/index.mjs';
-import {requireBook,wordsAtDifficulty,WORD_DIFFICULTIES} from './wordbooks.mjs';
+import {requireBook,wordsAtDifficulty,WORD_DIFFICULTIES,allBookWords,IELTS_BOOK_ID,IELTS_UNIT_COUNT,unitRanges} from './wordbooks.mjs';
 import {ANSWER_MODES,isChoice} from './choice-questions.mjs';
 
 const scheduler=fsrs({enable_fuzz:false,enable_short_term:true,request_retention:0.9,maximum_interval:365});
@@ -168,23 +168,56 @@ export class StudyPlanner {
     const rules={new:w=>!seen(w),due,wrong,saved:w=>saved.has(w.id),all:()=>true};
     const counts=Object.fromEntries(Object.entries(rules).map(([k,fn])=>[k,base.filter(fn).length]));
     const rows=base.filter(rules[s.source]).sort((a,b)=>s.source==='due'?(new Date(cards[a.id]?.due??profile.words[a.id]?.due??0)-new Date(cards[b.id]?.due??profile.words[b.id]?.due??0))||a.frequency-b.frequency:a.frequency-b.frequency||a.word.localeCompare(b.word));
-    const chunk=Math.max(100,s.batch),chapters=Math.max(1,Math.ceil(rows.length/chunk)),chapter=Math.min(s.chapter,chapters-1);
-    const range=rows.slice(chapter*chunk,(chapter+1)*chunk),pool=range.slice(0,s.batch);
+    let chapters,chapter,range,unit=null;
+    if(book===IELTS_BOOK_ID&&!s.wholeBook){
+      // 雅思真经固定 22 个单元：单元边界按整本书的顺序划分，难度/词性/来源只在单元内筛选。
+      const full=allBookWords(book,profile);
+      chapters=IELTS_UNIT_COUNT;chapter=Math.min(Math.max(0,Math.floor(Number(s.chapter)||0)),chapters-1);
+      const [from,to]=unitRanges(full.length)[chapter],ids=new Set(full.slice(from,to).map(w=>w.id));
+      range=rows.filter(w=>ids.has(w.id));
+      unit={index:chapter,count:chapters,from,to,size:to-from};
+    }else{
+      const chunk=Math.max(100,s.batch);chapters=Math.max(1,Math.ceil(rows.length/chunk));chapter=Math.min(Math.max(0,Math.floor(Number(s.chapter)||0)),chapters-1);
+      range=rows.slice(chapter*chunk,(chapter+1)*chunk);
+    }
+    const pool=range.slice(0,s.batch);
     const recallRequired=['due','wrong'].includes(s.source);
-    const value={settings:{...s,chapter,recall:recallRequired||s.recall},recallRequired,counts,chapters,available:rows.length,rangeCount:range.length,pool,preview:pool.map(w=>({id:w.id,word:w.word,meaning:w.meaning,phonetic:w.phonetic??''})),sourceLabel:SOURCES[s.source]};
+    const value={settings:{...s,chapter,recall:recallRequired||s.recall},recallRequired,counts,chapters,unit,available:unit?range.length:rows.length,rangeCount:range.length,pool,preview:pool.map(w=>({id:w.id,word:w.word,meaning:w.meaning,phonetic:w.phonetic??''})),sourceLabel:SOURCES[s.source]};
     if(this.selectionCache.size>=24)this.selectionCache.clear();
     this.selectionCache.set(key,value);return value;
   }
   dailySelection(book,profile){
+    const ielts=book===IELTS_BOOK_ID;
+    if(ielts){
+      // 当前单元的新词学完后自动进入下一个单元，避免停在一个没有新词的单元里。
+      let unit=Math.min(Math.max(0,Math.floor(Number(this.data.settings.chapter)||0)),IELTS_UNIT_COUNT-1);
+      let probe=this.selection(book,profile,{source:'new',pos:'all',chapter:unit,recall:false});
+      while(!probe.available&&unit<IELTS_UNIT_COUNT-1){unit++;probe=this.selection(book,profile,{source:'new',pos:'all',chapter:unit,recall:false});}
+      if(unit!==this.data.settings.chapter)this.configure({chapter:unit},profile);
+    }
     const key=JSON.stringify([book,this.data.settings,Math.floor(this.now().getTime()/1000)]);
     if(this.dailyCache?.key===key&&this.dailyCache.profile===profile)return this.dailyCache.value;
     const today=this.dayStatus(),remaining=Math.max(0,today.goal-today.count);
-    const due=this.selection(book,profile,{source:'due',pos:'all',chapter:0,recall:true});
-    const fresh=this.selection(book,profile,{source:'new',pos:'all',chapter:0,recall:false});
+    const due=this.selection(book,profile,ielts?{source:'due',pos:'all',chapter:0,recall:true,wholeBook:true}:{source:'due',pos:'all',chapter:0,recall:true});
+    const fresh=this.selection(book,profile,{source:'new',pos:'all',chapter:ielts?this.data.settings.chapter:0,recall:false});
     let action='done',pool=[],recall=false,title='今日计划已完成',detail='当前没有到期词。下次到期再来复习，也可以进入自主练习。';
+    // 雅思真经按单元排期：当天还没学满新词时先用当前单元（必要时接下一单元）的新词补足每日目标，到期复习放在打卡后或新词不足时进行。
+    const preferFresh=ielts&&remaining>0&&fresh.available>0;
     if(today.ready&&!today.checked){action='checkin';title='完成今日打卡';detail='今日总目标已达到。打卡后，仍可继续复习到期词。';}
+    else if(!preferFresh&&due.available){action='review';pool=due.pool;recall=true;title='先复习到期词';detail='按到期时间从早到晚安排；根据中文独立拼写，提示后会穿插复测。';}
+    else if(remaining&&fresh.available){
+      action='learn';pool=fresh.pool.slice(0,remaining);title='学习一组新词';detail='先看词义、听读音并拼写，再遮住英文回忆同一组单词。';
+      // 单元最后一天不足一个满轮时，用下一个单元的新词补齐每日目标，保证当天可以打卡。
+      if(ielts&&pool.length<remaining&&fresh.pool.length>=fresh.available){
+        let next=this.data.settings.chapter+1;
+        while(pool.length<remaining&&next<IELTS_UNIT_COUNT){
+          const more=this.selection(book,profile,{source:'new',pos:'all',chapter:next,recall:false});
+          if(more.available)pool=pool.concat(more.pool.slice(0,remaining-pool.length));
+          next++;
+        }
+      }
+    }
     else if(due.available){action='review';pool=due.pool;recall=true;title='先复习到期词';detail='按到期时间从早到晚安排；根据中文独立拼写，提示后会穿插复测。';}
-    else if(remaining&&fresh.available){action='learn';pool=fresh.pool.slice(0,remaining);title='学习一组新词';detail='先看词义、听读音并拼写，再遮住英文回忆同一组单词。';}
     else if(remaining){action='empty';title='当前范围暂无新词';detail='当前范围没有新词或到期词。可以切换难度、换一本词书，或自主练习已学内容。';}
     if(isChoice(this.data.settings.answerMode)&&pool.length)detail='四选一辨认词义，答后查看解析；错题会穿插重练，辨认不计入独立拼写掌握。';
     const value={action,title,detail,book,remaining,due:due.available,newAvailable:fresh.available,recall,pool,
@@ -192,7 +225,7 @@ export class StudyPlanner {
       count:pool.length,steps:pool.length*(recall||isChoice(this.data.settings.answerMode)?1:2),settings:{source:recall?'due':'new',recall,answerMode:this.data.settings.answerMode,difficulty:this.data.settings.difficulty},sourceLabel:recall?'今日到期复习':'今日新词'};
     this.dailyCache={key,profile,value};return value;
   }
-  summary(book,profile){const {pool,...value}=this.selection(book,profile);const {pool:dailyPool,...daily}=this.dailySelection(book,profile);return {...value,daily,today:this.dayStatus(),scheduler:'FSRS 6 / ts-fsrs 5.2.3'};}
+  summary(book,profile){const {pool:dailyPool,...daily}=this.dailySelection(book,profile);const {pool,...value}=this.selection(book,profile);return {...value,daily,today:this.dayStatus(),scheduler:'FSRS 6 / ts-fsrs 5.2.3'};}
   wordStatus(w,profile,now=this.now()){
     const card=this.data.cards[w.id],e=this.data.evidence[w.id],due=card?.due??profile.words[w.id]?.due??0;
     const stable=(e?.recallDays.length??0)>=3&&(card?.scheduled_days??0)>=7&&card?.lastRating===Rating.Good&&!e?.unresolved&&new Date(due)>now;

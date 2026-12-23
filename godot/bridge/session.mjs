@@ -65,13 +65,15 @@ export class Session {
     }
     attachCustomBook(this.profile,this.customBook);
     const available=id=>BOOKS.some(b=>b.id===id)||(id===CUSTOM_BOOK_ID&&hasCustomBook(this.profile));
-    this.bookSettings={selected:'cet4',recall:false};
+    this.bookSettings={selected:'cet4',recall:false,ieltsChapter:0};
     if(savePath&&existsSync(savePath+'.books.json')){
       const stored=JSON.parse(readFileSync(savePath+'.books.json','utf8'));
-      if(available(stored.selected))this.bookSettings={selected:stored.selected,recall:!!stored.recall};
+      if(available(stored.selected))this.bookSettings={selected:stored.selected,recall:!!stored.recall,ieltsChapter:Number.isInteger(stored.ieltsChapter)?Math.max(0,Math.min(21,stored.ieltsChapter)):0};
     }
     this.study=new StudyPlanner(savePath?savePath+'.study.json':null);
     if(available(this.study.data.settings.selectedBook))this.bookSettings.selected=this.study.data.settings.selectedBook;
+    // 雅思真经记住当前单元，临时切到别的词书再切回来不会跳回第 1 单元。
+    this.bookSettings.ieltsChapter=this.bookSettings.selected==='ielts'?Math.max(0,Math.min(21,Math.floor(Number(this.study.data.settings.chapter)||0))):this.bookSettings.ieltsChapter;
     if(aliases.size){
       const remapped=migrateCustomIdProfile(this.profile,aliases);
       if(remapped!==this.profile)this.save(remapped);
@@ -143,21 +145,26 @@ export class Session {
   }
   selectBook(id,recall=this.bookSettings.recall){
     requireBook(id,this.profile);
-    if(id!==this.bookSettings.selected)
-      this.study.configure({selectedBook:id,chapter:0},this.profile);
-    this.bookSettings={selected:id,recall:!!recall};
+    if(id!==this.bookSettings.selected){
+      if(this.bookSettings.selected==='ielts')this.bookSettings.ieltsChapter=Math.max(0,Math.min(21,Math.floor(Number(this.study.data.settings.chapter)||0)));
+      const chapter=id==='ielts'?Math.max(0,Math.min(21,Number(this.bookSettings.ieltsChapter)||0)):0;
+      this.study.configure({selectedBook:id,chapter},this.profile);
+    }
+    this.bookSettings={...this.bookSettings,selected:id,recall:!!recall};
     if(this.savePath){
       mkdirSync(dirname(this.savePath),{recursive:true});
       writeFileSync(this.savePath+'.books.json.tmp',JSON.stringify(this.bookSettings));
       renameSync(this.savePath+'.books.json.tmp',this.savePath+'.books.json');
     }
   }
-  saveBookPlan({id,batch,goal,difficulty}){
+  saveBookPlan({id,batch,goal,difficulty,chapter:requestedChapter}){
     requireBook(id,this.profile);
     if(!Number.isInteger(batch)||batch<1||batch>MAX_BATCH||!Number.isInteger(goal)||goal<1||goal>MAX_GOAL)throw Error(`每轮词数 1 至 ${MAX_BATCH}、每日目标 1 至 ${MAX_GOAL}，请填写整数。`);
     // The study file is authoritative for the saved plan. The book file remains a legacy mirror.
-    this.study.configure({selectedBook:id,batch,goal,difficulty,chapter:0,planMode:'daily'},this.profile);
-    this.bookSettings={...this.bookSettings,selected:id};
+    // 雅思真经按固定 22 个单元学习：保存计划时保留/指定当前单元；其他词书仍从第一章开始。
+    const chapter=id==='ielts'?(Number.isInteger(requestedChapter)?Math.max(0,requestedChapter):this.study.data.settings.chapter):0;
+    this.study.configure({selectedBook:id,batch,goal,difficulty,chapter,planMode:'daily'},this.profile);
+    this.bookSettings={...this.bookSettings,selected:id,ieltsChapter:id==='ielts'?Math.max(0,Math.min(21,Math.floor(Number(this.study.data.settings.chapter)||0))):this.bookSettings.ieltsChapter};
     if(this.savePath){
       writeFileSync(this.savePath+'.books.json.tmp',JSON.stringify(this.bookSettings));
       renameSync(this.savePath+'.books.json.tmp',this.savePath+'.books.json');
@@ -291,7 +298,7 @@ export class Session {
     }
     if (action === 'study_settings') this.study.configure(p,this.profile);
     if (action === 'study_start') this.startStudy(false,p.includeStudied?
-      this.study.selection(this.bookSettings.selected,this.profile,{source:'all',pos:'all',chapter:0}):null);
+      this.study.selection(this.bookSettings.selected,this.profile,{source:'all',pos:'all',chapter:this.bookSettings.selected==='ielts'?this.study.data.settings.chapter:0}):null);
     if (action === 'daily_start') {
       // Never replace a live mission when the user changes planning settings.
       if(this.state&&!this.state.outcome)throw Error('请先继续并完成当前行动，再开始新的计划。');
