@@ -14,6 +14,7 @@
   const DAILY_WORDS_DEFAULT = 100;
   const GROUP_WORDS_DEFAULT = 20;
   const GROUP20_KEY = 'liuxiaoyan-action:lite:group20:v1';
+  const THEME_KEY = 'liuxiaoyan-action:lite:theme';
 
   const S = {
     st: null,
@@ -56,6 +57,43 @@
   function saveSoundCfg() {
     try { localStorage.setItem(SOUND_KEY, JSON.stringify(S.sound)); } catch (_) { /* ignore */ }
   }
+
+  /* ============================== 黑夜模式 ==============================
+   * 首次访问跟随系统 prefers-color-scheme（由 index.html 的头部脚本落地到 data-theme），
+   * 手动切换后写入 localStorage 长期记住；所有页面/弹层颜色都由 lite.css 的变量驱动。 */
+  function currentTheme() { return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'; }
+  function themeBtnHtml(compact) {
+    const dark = currentTheme() === 'dark';
+    const label = dark ? '切换到白天模式' : '切换到黑夜模式';
+    return '<button type="button" class="theme-btn' + (compact ? ' compact' : '') + '" data-theme-toggle' +
+      (compact ? ' data-compact="1"' : '') + ' aria-label="' + label + '" title="' + label + '">' +
+      (dark ? '☀️' : '🌙') + (compact ? '' : '<span>' + (dark ? '白天' : '黑夜') + '</span>') + '</button>';
+  }
+  function syncThemeButtons() {
+    const dark = currentTheme() === 'dark';
+    const label = dark ? '切换到白天模式' : '切换到黑夜模式';
+    document.querySelectorAll('[data-theme-toggle]').forEach(b => {
+      b.innerHTML = (dark ? '☀️' : '🌙') + (b.dataset.compact ? '' : '<span>' + (dark ? '白天' : '黑夜') + '</span>');
+      b.setAttribute('aria-label', label);
+      b.setAttribute('title', label);
+    });
+  }
+  function applyTheme(t) {
+    const dark = t === 'dark';
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', dark ? '#141513' : '#f6f5f0');
+    syncThemeButtons();
+  }
+  function toggleTheme() {
+    const next = currentTheme() === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem(THEME_KEY, next); } catch (_) { /* ignore */ }
+    applyTheme(next);
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target && e.target.closest ? e.target.closest('[data-theme-toggle]') : null;
+    if (b) toggleTheme();
+  });
 
   /** 调桥接命令；失败抛出中文错误。返回快照。 */
   function cmd(action, payload = {}) {
@@ -145,6 +183,7 @@
       await window.WordGame.connect();
       S.st = cmd('state');
       if (!S.st || S.st.ok === false) throw new Error((S.st && S.st.error) || '无法读取学习存档');
+      applyTheme(currentTheme());
       applyDaily100Once();
       applyGroup20Once();
       renderHome();
@@ -480,7 +519,7 @@
   function topHtml(active) {
     const m = (S.st && S.st.memory) || {};
     const due = Number(m.due) || 0;
-    return '<div class="top"><h1>背单词</h1><a href="full.html">旧版完整界面</a></div>' +
+    return '<div class="top"><h1>背单词</h1><div class="top-links">' + themeBtnHtml(false) + '<a href="full.html">旧版完整界面</a></div></div>' +
       '<div class="tabs" role="tablist">' +
         '<button type="button" role="tab" class="tab' + (active === 'home' ? ' active' : '') + '" data-nav="home" aria-selected="' + (active === 'home' ? 'true' : 'false') + '">今日学习</button>' +
         '<button type="button" role="tab" class="tab' + (active === 'memory' ? ' active' : '') + '" data-nav="memory" aria-selected="' + (active === 'memory' ? 'true' : 'false') + '">记忆曲线' + (due > 0 ? '<em>' + due + ' 到期</em>' : '') + '</button>' +
@@ -514,23 +553,23 @@
     let g = '';
     for (const pct of [100, 50, 0]) {
       const yy = T + (1 - pct / 100) * ih;
-      g += '<line x1="' + L + '" y1="' + yy.toFixed(1) + '" x2="' + (W - R) + '" y2="' + yy.toFixed(1) + '" stroke="#e4e1d7" stroke-width="1"/>' +
-        '<text x="' + (L - 8) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="end" font-size="12" fill="#74776f">' + pct + '%</text>';
+      g += '<line x1="' + L + '" y1="' + yy.toFixed(1) + '" x2="' + (W - R) + '" y2="' + yy.toFixed(1) + '" stroke="var(--line)" stroke-width="1"/>' +
+        '<text x="' + (L - 8) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="end" font-size="12" fill="var(--muted)">' + pct + '%</text>';
     }
     const ty = yOf(target);
-    g += '<line x1="' + L + '" y1="' + ty.toFixed(1) + '" x2="' + (W - R) + '" y2="' + ty.toFixed(1) + '" stroke="#c8452c" stroke-opacity=".6" stroke-dasharray="6 5" stroke-width="1.3"/>' +
-      '<text x="' + (W - R) + '" y="' + (ty - 7).toFixed(1) + '" text-anchor="end" font-size="11.5" fill="#c8452c">' + Math.round(target * 100) + '% 复习目标</text>';
+    g += '<line x1="' + L + '" y1="' + ty.toFixed(1) + '" x2="' + (W - R) + '" y2="' + ty.toFixed(1) + '" stroke="var(--accent)" stroke-opacity=".7" stroke-dasharray="6 5" stroke-width="1.3"/>' +
+      '<text x="' + (W - R) + '" y="' + (ty - 7).toFixed(1) + '" text-anchor="end" font-size="11.5" fill="var(--accent)">' + Math.round(target * 100) + '% 复习目标</text>';
     const curve = (Array.isArray(detail.curve) ? detail.curve : []).filter(p => p && Number.isFinite(Number(p.day)) && Number.isFinite(Number(p.r)));
     const pts = curve.map(p => xOf(p.day).toFixed(1) + ',' + yOf(p.r).toFixed(1)).join(' ');
     const last = curve[curve.length - 1];
     if (last) {
-      g += '<polygon points="' + L + ',' + (T + ih) + ' ' + pts + ' ' + xOf(last.day).toFixed(1) + ',' + (T + ih) + '" fill="#2e7d5a" fill-opacity=".07"/>' +
-        '<polyline fill="none" stroke="#2e7d5a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="' + pts + '"/>';
+      g += '<polygon points="' + L + ',' + (T + ih) + ' ' + pts + ' ' + xOf(last.day).toFixed(1) + ',' + (T + ih) + '" fill="var(--ok)" fill-opacity=".12"/>' +
+        '<polyline fill="none" stroke="var(--ok)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="' + pts + '"/>';
     }
     for (let i = 0; i <= 4; i++) {
       const dd = horizon * i / 4, xx = L + iw * i / 4;
       const lab = dd >= 10 ? String(Math.round(dd)) : String(Math.round(dd * 10) / 10);
-      g += '<text x="' + xx.toFixed(1) + '" y="' + (H - 10) + '" text-anchor="' + (i === 0 ? 'start' : i === 4 ? 'end' : 'middle') + '" font-size="11.5" fill="#74776f">' + (i === 4 ? lab + ' 天' : lab) + '</text>';
+      g += '<text x="' + xx.toFixed(1) + '" y="' + (H - 10) + '" text-anchor="' + (i === 0 ? 'start' : i === 4 ? 'end' : 'middle') + '" font-size="11.5" fill="var(--muted)">' + (i === 4 ? lab + ' 天' : lab) + '</text>';
     }
     if (detail.retention != null) {
       const mx = xOf(detail.elapsed).toFixed(1), my = yOf(detail.retention).toFixed(1);
@@ -538,9 +577,9 @@
       const nearRight = Number(mx) > W * 0.5;
       const lx = nearRight ? Number(mx) - 12 : Number(mx) + 10;
       const ly = Math.max(T + 12, Number(my) - 10);
-      g += '<circle cx="' + mx + '" cy="' + my + '" r="9" fill="#1d1e1b" fill-opacity=".12"/>' +
-        '<circle cx="' + mx + '" cy="' + my + '" r="4.5" fill="#1d1e1b"/>' +
-        '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '"' + (nearRight ? ' text-anchor="end"' : '') + ' font-size="11.5" fill="#1d1e1b">现在 ' + Math.round(Number(detail.retention) * 100) + '%</text>';
+      g += '<circle cx="' + mx + '" cy="' + my + '" r="9" fill="var(--ink)" fill-opacity=".18"/>' +
+        '<circle cx="' + mx + '" cy="' + my + '" r="4.5" fill="var(--ink)"/>' +
+        '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '"' + (nearRight ? ' text-anchor="end"' : '') + ' font-size="11.5" fill="var(--ink)">现在 ' + Math.round(Number(Number(detail.retention)) * 100) + '%</text>';
     }
     return '<svg class="curve" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="遗忘曲线估算图">' + g + '</svg>';
   }
@@ -817,6 +856,7 @@
         '<div class="bar-actions">' +
           '<button class="ghost" id="pause-btn" type="button">暂停</button>' +
           '<button class="ghost" id="quit-btn" type="button">退出</button>' +
+          themeBtnHtml(true) +
         '</div>' +
         '<div class="prog" id="prog-text"></div>' +
         '<div class="timer" id="timer"><span class="timer-label">敌袭倒计时</span><span id="timer-sec">--</span><span class="timer-unit">s</span></div>' +
