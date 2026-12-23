@@ -1,7 +1,7 @@
 import {existsSync,readFileSync,writeFileSync,renameSync,mkdirSync} from 'node:fs';
 import {dirname} from 'node:path';
 import {fsrs,createEmptyCard,Rating} from '../vendor/ts-fsrs/index.mjs';
-import {requireBook,wordsAtDifficulty,WORD_DIFFICULTIES,allBookWords,IELTS_BOOK_ID,IELTS_UNIT_COUNT,unitRanges} from './wordbooks.mjs';
+import {requireBook,wordsAtDifficulty,WORD_DIFFICULTIES,allBookWords,IELTS_BOOK_ID,IELTS_UNITS,IELTS_UNIT_COUNT} from './wordbooks.mjs';
 import {ANSWER_MODES,isChoice} from './choice-questions.mjs';
 
 const scheduler=fsrs({enable_fuzz:false,enable_short_term:true,request_retention:0.9,maximum_interval:365});
@@ -17,6 +17,8 @@ export const localDay=date=>`${date.getFullYear()}-${String(date.getMonth()+1).p
 const validPos=new Set(['all','noun','verb','adjective']);
 const matchesPos=(w,pos)=>pos==='all'||({noun:/(^|[\s;；])n\./i,verb:/(^|[\s;；])v[ti]?\./i,adjective:/(^|[\s;；])(?:a|adj)\./i}[pos]?.test(w.meaning));
 const cleanCard=card=>({...card,due:new Date(card.due),...(card.last_review?{last_review:new Date(card.last_review)}:{})});
+// 原书按逻辑词群排（order）；其他词书没有 order，沿用词频排序。
+const wordRank=w=>Number.isFinite(w.order)?w.order:w.frequency;
 
 export class StudyPlanner {
   constructor(path=null,now=()=>new Date()){
@@ -167,15 +169,15 @@ export class StudyPlanner {
     const wrong=w=>this.data.evidence[w.id]?.unresolved||cards[w.id]?.lastRating===Rating.Again||(!cards[w.id]&&(profile.words[w.id]?.attempts??0)>(profile.words[w.id]?.correct??0)&&(profile.words[w.id]?.streak??0)<3);
     const rules={new:w=>!seen(w),due,wrong,saved:w=>saved.has(w.id),all:()=>true};
     const counts=Object.fromEntries(Object.entries(rules).map(([k,fn])=>[k,base.filter(fn).length]));
-    const rows=base.filter(rules[s.source]).sort((a,b)=>s.source==='due'?(new Date(cards[a.id]?.due??profile.words[a.id]?.due??0)-new Date(cards[b.id]?.due??profile.words[b.id]?.due??0))||a.frequency-b.frequency:a.frequency-b.frequency||a.word.localeCompare(b.word));
+    const rows=base.filter(rules[s.source]).sort((a,b)=>s.source==='due'?(new Date(cards[a.id]?.due??profile.words[a.id]?.due??0)-new Date(cards[b.id]?.due??profile.words[b.id]?.due??0))||wordRank(a)-wordRank(b):wordRank(a)-wordRank(b)||a.word.localeCompare(b.word));
     let chapters,chapter,range,unit=null;
     if(book===IELTS_BOOK_ID&&!s.wholeBook){
-      // 雅思真经固定 22 个单元：单元边界按整本书的顺序划分，难度/词性/来源只在单元内筛选。
+      // 雅思真经 22 个单元即原书 22 个主题章节：边界取章节的 from/to，章内保持逻辑词群顺序（order），难度/词性/来源只在章内筛选。
       const full=allBookWords(book,profile);
       chapters=IELTS_UNIT_COUNT;chapter=Math.min(Math.max(0,Math.floor(Number(s.chapter)||0)),chapters-1);
-      const [from,to]=unitRanges(full.length)[chapter],ids=new Set(full.slice(from,to).map(w=>w.id));
+      const {from,to,name}=IELTS_UNITS[chapter],ids=new Set(full.slice(from,to).map(w=>w.id));
       range=rows.filter(w=>ids.has(w.id));
-      unit={index:chapter,count:chapters,from,to,size:to-from};
+      unit={index:chapter,name,count:chapters,from,to,size:to-from};
     }else{
       const chunk=Math.max(100,s.batch);chapters=Math.max(1,Math.ceil(rows.length/chunk));chapter=Math.min(Math.max(0,Math.floor(Number(s.chapter)||0)),chapters-1);
       range=rows.slice(chapter*chunk,(chapter+1)*chunk);

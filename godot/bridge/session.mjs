@@ -2,7 +2,7 @@ import './loader.mjs';
 import { readFileSync, writeFileSync, renameSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import {BOOKS,requireBook,bookPool,bookCatalog,allBookWords,lookupBuiltInMeaning,builtInWordId,WORD_DIFFICULTIES,wordsAtDifficulty,IELTS_BOOK_ID} from './wordbooks.mjs';
+import {BOOKS,requireBook,bookPool,bookCatalog,allBookWords,lookupBuiltInMeaning,builtInWordId,WORD_DIFFICULTIES,wordsAtDifficulty,IELTS_BOOK_ID,IELTS_UNIT_COUNT} from './wordbooks.mjs';
 import {activeCustomWords,attachCustomBook,customBookEditor,CUSTOM_BOOK_ID,editCustomBook,getCustomBook,hasCustomBook,normalizeCustomBook,previewCustomBook} from './custom-book.mjs';
 import {StudyPlanner,MAX_BATCH,MAX_GOAL} from './study.mjs';
 import {StudyMission} from './study-mission.mjs';
@@ -68,12 +68,12 @@ export class Session {
     this.bookSettings={selected:'cet4',recall:false,ieltsChapter:0};
     if(savePath&&existsSync(savePath+'.books.json')){
       const stored=JSON.parse(readFileSync(savePath+'.books.json','utf8'));
-      if(available(stored.selected))this.bookSettings={selected:stored.selected,recall:!!stored.recall,ieltsChapter:Number.isInteger(stored.ieltsChapter)?Math.max(0,Math.min(21,stored.ieltsChapter)):0};
+      if(available(stored.selected))this.bookSettings={selected:stored.selected,recall:!!stored.recall,ieltsChapter:Number.isInteger(stored.ieltsChapter)?Math.max(0,Math.min(IELTS_UNIT_COUNT-1,stored.ieltsChapter)):0};
     }
     this.study=new StudyPlanner(savePath?savePath+'.study.json':null);
     if(available(this.study.data.settings.selectedBook))this.bookSettings.selected=this.study.data.settings.selectedBook;
     // 雅思真经记住当前单元，临时切到别的词书再切回来不会跳回第 1 单元。
-    this.bookSettings.ieltsChapter=this.bookSettings.selected==='ielts'?Math.max(0,Math.min(21,Math.floor(Number(this.study.data.settings.chapter)||0))):this.bookSettings.ieltsChapter;
+    this.bookSettings.ieltsChapter=this.bookSettings.selected==='ielts'?Math.max(0,Math.min(IELTS_UNIT_COUNT-1,Math.floor(Number(this.study.data.settings.chapter)||0))):this.bookSettings.ieltsChapter;
     if(aliases.size){
       const remapped=migrateCustomIdProfile(this.profile,aliases);
       if(remapped!==this.profile)this.save(remapped);
@@ -146,8 +146,8 @@ export class Session {
   selectBook(id,recall=this.bookSettings.recall){
     requireBook(id,this.profile);
     if(id!==this.bookSettings.selected){
-      if(this.bookSettings.selected==='ielts')this.bookSettings.ieltsChapter=Math.max(0,Math.min(21,Math.floor(Number(this.study.data.settings.chapter)||0)));
-      const chapter=id==='ielts'?Math.max(0,Math.min(21,Number(this.bookSettings.ieltsChapter)||0)):0;
+      if(this.bookSettings.selected==='ielts')this.bookSettings.ieltsChapter=Math.max(0,Math.min(IELTS_UNIT_COUNT-1,Math.floor(Number(this.study.data.settings.chapter)||0)));
+      const chapter=id==='ielts'?Math.max(0,Math.min(IELTS_UNIT_COUNT-1,Number(this.bookSettings.ieltsChapter)||0)):0;
       this.study.configure({selectedBook:id,chapter},this.profile);
     }
     this.bookSettings={...this.bookSettings,selected:id,recall:!!recall};
@@ -164,7 +164,7 @@ export class Session {
     // 雅思真经按固定 22 个单元学习：保存计划时保留/指定当前单元；其他词书仍从第一章开始。
     const chapter=id==='ielts'?(Number.isInteger(requestedChapter)?Math.max(0,requestedChapter):this.study.data.settings.chapter):0;
     this.study.configure({selectedBook:id,batch,goal,difficulty,chapter,planMode:'daily'},this.profile);
-    this.bookSettings={...this.bookSettings,selected:id,ieltsChapter:id==='ielts'?Math.max(0,Math.min(21,Math.floor(Number(this.study.data.settings.chapter)||0))):this.bookSettings.ieltsChapter};
+    this.bookSettings={...this.bookSettings,selected:id,ieltsChapter:id==='ielts'?Math.max(0,Math.min(IELTS_UNIT_COUNT-1,Math.floor(Number(this.study.data.settings.chapter)||0))):this.bookSettings.ieltsChapter};
     if(this.savePath){
       writeFileSync(this.savePath+'.books.json.tmp',JSON.stringify(this.bookSettings));
       renameSync(this.savePath+'.books.json.tmp',this.savePath+'.books.json');

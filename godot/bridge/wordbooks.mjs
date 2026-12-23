@@ -6,15 +6,21 @@ const read=name=>JSON.parse(readFileSync(new URL('../data/books/'+name,import.me
 for(const id of read('archived-words.json'))ARCHIVED_WORD_IDS.add(id);
 export const BOOKS=read('catalog.json');
 const pools=new Map(BOOKS.map(book=>[book.id,read(book.id+'.json')]));
-// 雅思词汇真经固定 22 个单元：按词表顺序均分，前 16 个单元 332 词，后 6 个单元 331 词。
-export const IELTS_UNIT_COUNT=22;
 export const IELTS_BOOK_ID='ielts';
-export function unitRanges(total,units=IELTS_UNIT_COUNT){
-  const n=Math.max(0,Math.floor(Number(total)||0)),base=Math.floor(n/units),extra=n%units,ranges=[];
-  let from=0;
-  for(let i=0;i<units;i++){const count=base+(i<extra?1:0);ranges.push([from,from+count]);from+=count;}
-  return ranges;
-}
+// 雅思词汇真经 22 个单元 = 原书 22 个主题章节（自然地理 … 时间日期）。章节、章名、章内逻辑词群与全书顺序
+// 由词表条目的 chapter / chapterName / group / order 字段给出；这里从数据推导边界，不再按词数均分。
+export const IELTS_UNITS=(()=>{
+  const rows=pools.get(IELTS_BOOK_ID)??[],byChapter=new Map();
+  rows.forEach((w,i)=>{
+    if(!Number.isInteger(w.chapter))return;
+    if(!byChapter.has(w.chapter))byChapter.set(w.chapter,{index:w.chapter,name:w.chapterName||`第${w.chapter+1}单元`,from:i,to:i+1,count:0});
+    const u=byChapter.get(w.chapter);u.to=i+1;u.count++;
+  });
+  return [...byChapter.values()].sort((a,b)=>a.index-b.index);
+})();
+export const IELTS_UNIT_COUNT=IELTS_UNITS.length||22;
+// 全书顺序：原书按逻辑词群编排，用 order 排；其他词书（含旧雅思扩展词表）没有 order，仍按词频排。
+const orderRank=w=>Number.isFinite(w.order)?w.order:w.frequency;
 // The original engine intentionally reads its extensible StudyWord array at runtime.
 // Extend its contents without changing any source file, function or record schema.
 const known=new Set(WORDS.map(word=>word.id));
@@ -70,7 +76,7 @@ export function wordsAtDifficulty(id,profile,difficulty='all'){
   return difficulty==='all'?rows:rows.filter(w=>matchesDifficulty(w,difficulty));
 }
 export function bookPool(id,profile,count=60,difficulty='all'){
-  return [...wordsAtDifficulty(id,profile,difficulty)].sort((a,b)=>(profile.words[a.id]?.due??0)-(profile.words[b.id]?.due??0)||a.frequency-b.frequency||a.word.localeCompare(b.word)).slice(0,count);
+  return [...wordsAtDifficulty(id,profile,difficulty)].sort((a,b)=>(profile.words[a.id]?.due??0)-(profile.words[b.id]?.due??0)||orderRank(a)-orderRank(b)||a.word.localeCompare(b.word)).slice(0,count);
 }
 export function bookCatalog(profile,study=null){
   const books=hasCustomBook(profile)?[...BOOKS,requireBook(CUSTOM_BOOK_ID,profile)]:BOOKS;
@@ -82,10 +88,10 @@ export function bookCatalog(profile,study=null){
       due:rows.filter(w=>seen(w)&&new Date(cards[w.id]?.due??profile.words[w.id]?.due??0)<=now).length,
       preview:bookPool(book.id,profile,6).map(w=>({word:w.word,meaning:w.meaning,phonetic:w.phonetic}))};
     if(book.id===IELTS_BOOK_ID){
-      value.unitCount=IELTS_UNIT_COUNT;
-      value.units=unitRanges(rows.length).map(([from,to],index)=>{
+      value.unitCount=IELTS_UNITS.length;
+      value.units=IELTS_UNITS.map(({index,name,from,to})=>{
         const slice=rows.slice(from,to);
-        return {index,from,to,count:slice.length,seen:slice.filter(seen).length,
+        return {index,name,from,to,count:slice.length,seen:slice.filter(seen).length,
           mastered:slice.filter(w=>(cards[w.id]?.stability??0)>=21||(profile.words[w.id]?.streak??0)>=3).length,
           due:slice.filter(w=>seen(w)&&new Date(cards[w.id]?.due??profile.words[w.id]?.due??0)<=now).length};
       });

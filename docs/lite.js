@@ -18,6 +18,7 @@
     lastTick: 0,
     shown: '',          // 当前已渲染的 题目 key
     busy: false,
+    paused: false,      // 学习页暂停态（暂停时倒计时不走、输入锁定，显示「继续 / 保存并退出」）
     msg: '',
     draftUnit: null,    // 单元网格里点选、尚未应用的雅思单元（从 0 开始）
   };
@@ -73,13 +74,14 @@
     const seen = selBook.seen || 0, mastered = selBook.mastered || 0, total = selBook.count || 0, due = selBook.due || 0;
     const isIelts = sel === IELTS_ID;
     const ieltsUnits = isIelts && Array.isArray(selBook.units) ? selBook.units : [];
-    const ieltsUnit = Number.isInteger(study.unit && study.unit.index) ? study.unit.index : Math.min(IELTS_UNIT_COUNT - 1, Math.max(0, Math.floor(Number(settings.chapter) || 0)));
-    const draftUnit = (Number.isInteger(S.draftUnit) && S.draftUnit >= 0 && S.draftUnit < IELTS_UNIT_COUNT) ? S.draftUnit : ieltsUnit;
-    const unitSize = isIelts ? ((ieltsUnits[ieltsUnit] && ieltsUnits[ieltsUnit].count) || 332) : S.plan.unitSize;
+    const ieltsUnitCount = ieltsUnits.length || IELTS_UNIT_COUNT;
+    const ieltsUnit = Number.isInteger(study.unit && study.unit.index) ? study.unit.index : Math.min(ieltsUnitCount - 1, Math.max(0, Math.floor(Number(settings.chapter) || 0)));
+    const draftUnit = (Number.isInteger(S.draftUnit) && S.draftUnit >= 0 && S.draftUnit < ieltsUnitCount) ? S.draftUnit : ieltsUnit;
+    const unitSize = isIelts ? ((ieltsUnits[ieltsUnit] && ieltsUnits[ieltsUnit].count) || 1) : S.plan.unitSize;
     const unitDays = isIelts ? (S.plan.ieltsDays || 3) : S.plan.unitDays;
-    const draftUnitSize = isIelts ? ((ieltsUnits[draftUnit] && ieltsUnits[draftUnit].count) || (ieltsUnits[0] && ieltsUnits[0].count) || 332) : unitSize;
+    const draftUnitSize = isIelts ? ((ieltsUnits[draftUnit] && ieltsUnits[draftUnit].count) || (ieltsUnits[0] && ieltsUnits[0].count) || 1) : unitSize;
     const dailyTarget = Math.min(200, Math.max(1, Math.ceil(draftUnitSize / unitDays)));
-    const totalUnits = isIelts ? IELTS_UNIT_COUNT : Math.max(1, Math.ceil(total / unitSize));
+    const totalUnits = isIelts ? ieltsUnitCount : Math.max(1, Math.ceil(total / unitSize));
     const unitNo = isIelts ? ieltsUnit + 1 : (seen <= 0 ? 1 : Math.min(totalUnits, Math.floor((seen - 1) / unitSize) + 1));
     const inUnit = isIelts ? ((ieltsUnits[ieltsUnit] && ieltsUnits[ieltsUnit].seen) || 0) : (seen <= 0 ? 0 : (seen % unitSize === 0 ? unitSize : seen % unitSize));
     const resumable = !!(st.state && !st.result && !st.finalFeedback);
@@ -103,7 +105,7 @@
     const booksHtml = books.map(b => {
       const p = b.count ? Math.min(100, Math.round((b.seen || 0) / b.count * 100)) : 0;
       return '<button class="book' + (b.id === sel ? ' active' : '') + '" data-book="' + esc(b.id) + '">' +
-        '<span class="n">' + esc(b.name) + (b.id === 'ielts' ? '<em>真经</em>' : '') + '</span>' +
+        '<span class="n">' + esc(b.name) + (b.id === 'ielts' ? '<em>真经</em>' : (b.id === 'ielts_ext' ? '<em>旧词表</em>' : '')) + '</span>' +
         '<span class="m">已见 ' + (b.seen || 0) + ' / ' + (b.count || 0) + ' · 掌握 ' + (b.mastered || 0) + '</span>' +
         '<span class="p"><i style="width:' + p + '%"></i></span>' +
         '</button>';
@@ -112,30 +114,31 @@
     let planCardHtml;
     if (isIelts) {
       const cur = ieltsUnits[ieltsUnit] || { count: unitSize, seen: inUnit };
-      const cells = ieltsUnits.length ? ieltsUnits : Array.from({ length: IELTS_UNIT_COUNT }, (_, i) => ({ index: i, count: 0, seen: 0 }));
+      const cells = ieltsUnits.length ? ieltsUnits : Array.from({ length: ieltsUnitCount }, (_, i) => ({ index: i, count: 0, seen: 0 }));
       const unitsHtml = cells.map(u => {
         const done = u.count > 0 && u.seen >= u.count;
         const started = u.seen > 0;
         const cls = 'unit' + (u.index === ieltsUnit ? ' current' : '') + (u.index === draftUnit ? ' selected' : '') + (done ? ' done' : (started ? ' started' : ''));
         return '<button type="button" class="' + cls + '" data-unit="' + u.index + '" aria-pressed="' + (u.index === draftUnit ? 'true' : 'false') + '">' +
-          '<span class="un">第 ' + (u.index + 1) + ' 单元</span>' +
+          '<span class="un"><b>' + String(u.index + 1).padStart(2, '0') + '</b>' + esc(u.name || ('第 ' + (u.index + 1) + ' 单元')) + '</span>' +
           '<span class="um">' + (done ? '已完成' : (started ? '已学 ' + u.seen + '/' + u.count : (u.count || '—') + ' 词')) + '</span></button>';
       }).join('');
+      const draftName = (cells[draftUnit] && cells[draftUnit].name) || ('第 ' + (draftUnit + 1) + ' 单元');
       planCardHtml =
-        '<div class="section-label">单元计划 · ' + esc(selBook.name) + '</div>' +
+        '<div class="section-label">单元计划 · ' + esc(selBook.name) + '（原书 22 章）</div>' +
         '<div class="card">' +
           '<div class="line" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">' +
-            '<div><div class="title" style="font-weight:600">当前第 ' + (ieltsUnit + 1) + ' / ' + IELTS_UNIT_COUNT + ' 单元</div>' +
+            '<div><div class="title" style="font-weight:600">当前第 ' + (ieltsUnit + 1) + ' / ' + ieltsUnitCount + ' 单元 · ' + esc((ieltsUnits[ieltsUnit] && ieltsUnits[ieltsUnit].name) || '') + '</div>' +
             '<div class="detail" style="color:var(--muted);font-size:14px">本单元已学 ' + inUnit + ' / ' + cur.count + ' 词 · 全书已见 ' + seen + ' · 掌握 ' + mastered + (due > 0 ? ' · 待复习 ' + due : '') + '</div></div>' +
           '</div>' +
           '<div class="unit-grid" id="unit-grid">' + unitsHtml + '</div>' +
-          '<div class="note" style="margin:0 0 10px">点选要学的单元：已选第 ' + (draftUnit + 1) + ' 单元（' + draftUnitSize + ' 词）。' + (draftUnit !== ieltsUnit ? '点下方按钮保存后生效。' : '') + '</div>' +
+          '<div class="note" style="margin:0 0 10px">点选要学的单元：已选第 ' + (draftUnit + 1) + ' 单元「' + esc(draftName) + '」（' + draftUnitSize + ' 词）。' + (draftUnit !== ieltsUnit ? '点下方按钮保存后生效。' : '') + '</div>' +
           '<div class="plan-grid">' +
             '<div class="field"><label>几天学完一个单元</label><input id="unit-days" type="number" inputmode="numeric" min="1" max="60" step="1" value="' + unitDays + '"></div>' +
           '</div>' +
-          '<div class="plan-sum" id="plan-sum">第 ' + (draftUnit + 1) + ' 单元 <b>' + draftUnitSize + '</b> 词，分 <b>' + unitDays + '</b> 天 → 每天 <b>' + dailyTarget + '</b> 词（每轮词数 = 每日词数 = ' + dailyTarget + '）</div>' +
+          '<div class="plan-sum" id="plan-sum">第 ' + (draftUnit + 1) + ' 单元「' + esc(draftName) + '」<b>' + draftUnitSize + '</b> 词，分 <b>' + unitDays + '</b> 天 → 每天 <b>' + dailyTarget + '</b> 词（每轮词数 = 每日词数 = ' + dailyTarget + '）</div>' +
           '<div class="row-actions"><button class="btn primary" id="apply-plan">保存并学习第 ' + (draftUnit + 1) + ' 单元</button>' +
-          '<span class="note" style="margin:0">22 个单元均分 7298 词（前 16 个各 332 词，后 6 个各 331 词）。每天按单元词数 ÷ 天数向上取整；某天单元剩余不足时会自动并入下一单元的新词。</span></div>' +
+          '<span class="note" style="margin:0">22 个单元对应《雅思词汇真经》原书的 22 个主题章节：章名、章内逻辑词群与先后顺序照原书，各章词数不同（49–419 词），不再按词数均分。每天按本章词数 ÷ 天数向上取整；某天本章剩余不足时会自动并入下一章新词。</span></div>' +
         '</div>';
     } else {
       planCardHtml =
@@ -193,7 +196,7 @@
         '</select></div>' +
         '<div class="note">当前：每轮 ' + (settings.batch || '?') + ' 词 · 每日 ' + (settings.goal || '?') + ' 词 · 答题方式 拼写。修改只影响之后的安排，不会改动已有的学习记录。</div>' +
       '</div></details>' +
-      '<div class="note" style="margin-top:14px">雅思词汇真经与你自己的词书按同一个单词同步进度：在真经里学过的词，出现在自定义词书里时同样算已学；反过来也一样。</div>';
+      '<div class="note" style="margin-top:14px">雅思词汇真经与你自己的词书按同一个单词同步进度：在真经里学过的词，出现在自定义词书里时同样算已学；反过来也一样。原来那本 7298 词的扩展词表保留为《雅思扩展词（旧词表）》，旧进度、收藏与复习记录都还在。</div>';
 
     bindHome(daily);
     bindNav();
@@ -208,9 +211,11 @@
       catch (e) { S.msg = '切换失败：' + e.message; renderHome(); }
     }));
 
+    const ieltsBookNow = ((S.st && S.st.books) || []).find(b => b.id === IELTS_ID) || {};
+    const unitCountNow = ((ieltsBookNow.units || []).length) || IELTS_UNIT_COUNT;
     app.querySelectorAll('[data-unit]').forEach(btn => btn.addEventListener('click', () => {
       const n = Number(btn.dataset.unit);
-      if (!Number.isInteger(n) || n < 0 || n >= IELTS_UNIT_COUNT) return;
+      if (!Number.isInteger(n) || n < 0 || n >= unitCountNow) return;
       const y = window.scrollY;
       S.draftUnit = n;
       renderHome();
@@ -221,9 +226,9 @@
     const selNow = (st0.bookSettings && st0.bookSettings.selected) || (st0.study && st0.study.settings && st0.study.settings.selectedBook) || 'cet4';
     const ieltsNow = selNow === IELTS_ID;
     const curUnitNow = Number.isInteger(st0.study && st0.study.unit && st0.study.unit.index) ? st0.study.unit.index : 0;
-    const draftUnitNow = (Number.isInteger(S.draftUnit) && S.draftUnit >= 0 && S.draftUnit < IELTS_UNIT_COUNT) ? S.draftUnit : curUnitNow;
-    const ieltsBookNow = ((st0.books || []).find(b => b.id === IELTS_ID)) || {};
-    const unitWordsNow = u => ((ieltsBookNow.units || [])[u] && ieltsBookNow.units[u].count) || 332;
+    const draftUnitNow = (Number.isInteger(S.draftUnit) && S.draftUnit >= 0 && S.draftUnit < unitCountNow) ? S.draftUnit : curUnitNow;
+    const unitWordsNow = u => ((ieltsBookNow.units || [])[u] && ieltsBookNow.units[u].count) || 1;
+    const unitNameNow = u => ((ieltsBookNow.units || [])[u] && ieltsBookNow.units[u].name) || ('第 ' + (u + 1) + ' 单元');
 
     const us = $('#unit-size'), ud = $('#unit-days'), sum = $('#plan-sum');
     function updateSum() {
@@ -231,7 +236,7 @@
       const a = ieltsNow ? unitWordsNow(draftUnitNow) : Math.max(1, Math.floor(Number(us.value) || 0));
       const per = Math.ceil(a / b);
       const d = Math.min(IELTS_DAILY_MAX, per);
-      const label = ieltsNow ? ('第 ' + (draftUnitNow + 1) + ' 单元 <b>' + a + '</b> 词') : ('每单元 <b>' + a + '</b> 词');
+      const label = ieltsNow ? ('第 ' + (draftUnitNow + 1) + ' 单元「' + esc(unitNameNow(draftUnitNow)) + '」<b>' + a + '</b> 词') : ('每单元 <b>' + a + '</b> 词');
       if (sum) sum.innerHTML = label + '，分 <b>' + b + '</b> 天 → 每天 <b>' + d + '</b> 词（每轮词数 = 每日词数 = ' + d + '）' + (per > IELTS_DAILY_MAX ? ' <span style="color:var(--accent)">每天超过 200 词上限，将按 200 词安排</span>' : '');
     }
     if (us) us.addEventListener('input', updateSum);
@@ -254,7 +259,7 @@
         S.st = cmd('study_settings', { batch: perDay, goal: perDay, answerMode: 'spelling', planMode: 'daily' });
         S.draftUnit = null;
         S.msg = ieltsNow
-          ? '已应用：第 ' + (draftUnitNow + 1) + ' 单元 ' + unitSizeVal + ' 词，' + unitDays + ' 天学完，每天 ' + perDay + ' 词（每轮 ' + perDay + ' 词）。原有学习记录全部保留。'
+          ? '已应用：第 ' + (draftUnitNow + 1) + ' 单元「' + unitNameNow(draftUnitNow) + '」' + unitSizeVal + ' 词，' + unitDays + ' 天学完，每天 ' + perDay + ' 词（每轮 ' + perDay + ' 词）。原有学习记录全部保留。'
           : '已应用：每单元 ' + unitSizeVal + ' 词 / ' + unitDays + ' 天，每天 ' + Math.ceil(unitSizeVal / unitDays) + ' 词（每轮 ' + perDay + ' 词）。';
         renderHome();
       } catch (e) { S.msg = '应用失败：' + e.message; renderHome(); }
@@ -536,9 +541,30 @@
     S.view = 'study';
     S.shown = '';
     S.busy = false;
+    S.paused = false;
+    document.body.classList.remove('paused-study', 'urgent');
     try { S.st = cmd('pause', { value: false }); } catch (_) { /* ignore */ }
     renderStudy();
     startTimer();
+  }
+
+  /** 暂停 / 继续：交给原有 session 的 pause 命令冻结倒计时，屏幕加遮罩，防止暂停时偷看题目。 */
+  function setPaused(on) {
+    S.paused = !!on;
+    try { S.st = cmd('pause', { value: S.paused }); } catch (_) { /* ignore */ }
+    S.lastTick = performance.now();
+    const mask = $('#pause-mask');
+    if (mask) mask.hidden = !S.paused;
+    document.body.classList.toggle('paused-study', S.paused);
+    if (S.paused) {
+      const cur = $('#answer');
+      if (cur) cur.blur();
+    }
+    updateDynamic();
+    if (!S.paused) {
+      const input = $('#answer');
+      if (input && !input.disabled) { try { input.focus({ preventScroll: true }); } catch (_) { input.focus(); } }
+    }
   }
 
   /* ============================== 学习页 ============================== */
@@ -575,7 +601,7 @@
         (revealed ? '<div class="revealed">' + esc(st.prompt) + '</div><p class="hint-line">已公布答案，照抄一遍即可继续（本词记为有提示）。</p>' : '');
     }
 
-    const locked = st.cooldown > 0 || !!st.answerFeedback || S.busy;
+    const locked = st.cooldown > 0 || !!st.answerFeedback || S.busy || !!S.paused;
     const la = st.lastAnswer;
     let fb = '', fbc = '';
     if (la && !la.correct) { fb = la.message || '拼写不对，再试一次。'; fbc = 'bad'; }
@@ -583,7 +609,10 @@
 
     app.innerHTML =
       '<header class="bar">' +
-        '<button class="ghost" id="quit-btn">退出</button>' +
+        '<div class="bar-actions">' +
+          '<button class="ghost" id="pause-btn" type="button">暂停</button>' +
+          '<button class="ghost" id="quit-btn" type="button">退出</button>' +
+        '</div>' +
         '<div class="prog" id="prog-text"></div>' +
         '<div class="timer" id="timer"><span class="timer-label">敌袭倒计时</span><span id="timer-sec">--</span><span class="timer-unit">s</span></div>' +
       '</header>' +
@@ -600,7 +629,17 @@
         '<button type="button" class="ghost btn" style="border-color:transparent;background:none;color:var(--muted)" id="hint-btn"' + (locked || st.hinted ? ' disabled' : '') + '>提示</button>' +
         '<button type="button" class="ghost btn" style="border-color:transparent;background:none;color:var(--muted)" id="reveal-btn"' + (locked || st.hinted ? ' disabled' : '') + '>不认识，看答案</button>' +
       '</div>' +
-      '<div class="tip">倒计时归零会遭到攻击；在归零前拼写出来。</div>';
+      '<div class="tip">倒计时归零会遭到攻击；在归零前拼写出来。</div>' +
+      '<div id="pause-mask" class="pause-mask"' + (S.paused ? '' : ' hidden') + '>' +
+        '<div class="pause-box" role="dialog" aria-modal="true" aria-label="已暂停">' +
+          '<div class="pause-title">已暂停</div>' +
+          '<p class="pause-sub">倒计时已停下，已经完成的步骤都已保存。可以放心离开，回来点「继续学习」接着做。</p>' +
+          '<div class="pause-actions">' +
+            '<button class="btn primary" id="resume-btn" type="button">继续学习</button>' +
+            '<button class="btn" id="pause-quit-btn" type="button">保存并退出</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
 
     const form = $('#answer-form');
     form.addEventListener('submit', e => { e.preventDefault(); submitAnswer(); });
@@ -608,6 +647,12 @@
     input.addEventListener('input', () => { input.classList.remove('wrong'); });
     const quit = $('#quit-btn');
     quit.addEventListener('click', () => leaveStudy());
+    const pauseBtn = $('#pause-btn');
+    if (pauseBtn) pauseBtn.addEventListener('click', () => setPaused(true));
+    const resumeBtn = $('#resume-btn');
+    if (resumeBtn) resumeBtn.addEventListener('click', () => setPaused(false));
+    const pauseQuit = $('#pause-quit-btn');
+    if (pauseQuit) pauseQuit.addEventListener('click', () => leaveStudy());
     const hint = $('#hint-btn');
     if (hint) hint.addEventListener('click', () => doHint(false));
     const reveal = $('#reveal-btn');
@@ -626,7 +671,8 @@
     const interval = Number((st.intent && st.intent.interval) || 14000) / 1000;
     const remaining = Math.max(0, (Number(s.nextBotAt) - Number(s.elapsed)) / 1000);
     const sec = $('#timer-sec');
-    const urgent = remaining <= 4 && s.outcome === undefined ? true : remaining <= 4;
+    const paused = !!S.paused;
+    const urgent = !paused && remaining <= 4;
     if (sec) { sec.textContent = remaining.toFixed(1); }
     const bar = $('#timer-bar');
     if (bar) {
@@ -643,7 +689,7 @@
     const wc = $('#word-count');
     if (wc) wc.textContent = '本轮 ' + (m.selectedTotal || 0) + ' 词 · 共 ' + (m.totalSteps || 0) + ' 步';
 
-    const locked = st.cooldown > 0 || !!st.answerFeedback || S.busy || !!st.result;
+    const locked = st.cooldown > 0 || !!st.answerFeedback || S.busy || !!st.result || paused;
     const input = $('#answer');
     if (input) {
       if (input.disabled !== locked) input.disabled = locked;
@@ -718,7 +764,8 @@
 
   function leaveStudy() {
     stopTimer();
-    document.body.classList.remove('urgent');
+    S.paused = false;
+    document.body.classList.remove('urgent', 'paused-study');
     try { S.st = cmd('pause', { value: true }); } catch (_) { /* ignore */ }
     renderHome();
   }
@@ -740,6 +787,7 @@
     const now = performance.now();
     const dt = Math.max(0, Math.min(now - S.lastTick, 500));
     S.lastTick = now;
+    if (S.paused) return;
     if (dt < 50) return;
     let r;
     try { r = cmd('tick', { delta: dt }); } catch (_) { return; }
