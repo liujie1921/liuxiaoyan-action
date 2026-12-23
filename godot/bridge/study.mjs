@@ -6,6 +6,7 @@ import {ANSWER_MODES,isChoice} from './choice-questions.mjs';
 
 const scheduler=fsrs({enable_fuzz:false,enable_short_term:true,request_retention:0.9,maximum_interval:365});
 const DAY=86400000;
+export const MAX_BATCH=200,MAX_GOAL=2000;
 export const reviewDelay=(due,now)=>{
   const minutes=Math.ceil((new Date(due)-now)/60000);
   return minutes<=0?'现在复习':minutes<60?`${minutes} 分钟后`:minutes<1440?`${Math.ceil(minutes/60)} 小时后`:`${Math.ceil(minutes/1440)} 天后`;
@@ -51,11 +52,47 @@ export class StudyPlanner {
     if(p.source!==undefined){if(!Object.hasOwn(SOURCES,p.source))throw Error('未知学习范围。');s.source=p.source;s.chapter=0;}
     if(p.pos!==undefined){if(!validPos.has(p.pos))throw Error('未知词性。');s.pos=p.pos;s.chapter=0;}
     if(p.chapter!==undefined)s.chapter=Math.max(0,Math.floor(Number(p.chapter)||0));
-    for(const key of ['batch','goal'])if(p[key]!==undefined){
-      if(!(key==='batch'?[5,10,15]:[5,10,20,30]).includes(p[key]))throw Error('请选择支持的学习数量。');s[key]=p[key];
+    for(const [key,max] of [['batch',MAX_BATCH],['goal',MAX_GOAL]])if(p[key]!==undefined){
+      const n=Number(p[key]);
+      if(!Number.isInteger(n)||n<1||n>max)throw Error(`请填写 1 至 ${max} 之间的整数。`);
+      s[key]=n;
     }
     if(p.recall!==undefined)s.recall=!!p.recall;
     this.data.settings=s;this.save();
+  }
+  // Merge records when an old custom-book word id is unified with a built-in word id.
+  remapWordIds(aliases){
+    if(!aliases?.size)return false;
+    let changed=false;
+    for(const [from,to] of aliases){
+      if(from===to)continue;
+      const cards=this.data.cards,evidence=this.data.evidence;
+      if(Object.hasOwn(cards,from)){
+        const a=cards[from],b=cards[to];
+        if(!b||(a.stability??0)>(b.stability??0))cards[to]=a;
+        delete cards[from];changed=true;
+      }
+      if(Object.hasOwn(evidence,from)){
+        const a=evidence[from],b=evidence[to];
+        if(!b)evidence[to]=a;
+        else{
+          const history=[...(a.history??[]),...(b.history??[])].sort((x,y)=>new Date(x.at)-new Date(y.at)).slice(-64);
+          const lastRecognition=[a.lastRecognition,b.lastRecognition].filter(Boolean).sort().pop();
+          evidence[to]={...b,independent:(a.independent??0)+(b.independent??0),spaced:(a.spaced??0)+(b.spaced??0),
+            recognized:(a.recognized??0)+(b.recognized??0),...(lastRecognition?{lastRecognition}:{}),
+            recallDays:[...new Set([...(a.recallDays??[]),...(b.recallDays??[])])],history,unresolved:!!(a.unresolved||b.unresolved)};
+        }
+        delete evidence[from];changed=true;
+      }
+    }
+    for(const day of Object.values(this.data.days)){
+      for(const field of ['words','recalled','reviewed','practiceRecalled'])if(Array.isArray(day[field])){
+        const mapped=[...new Set(day[field].map(id=>aliases.get(id)??id))];
+        if(mapped.length!==day[field].length||mapped.some((id,i)=>id!==day[field][i])){day[field]=mapped;changed=true;}
+      }
+    }
+    if(changed)this.save();
+    return changed;
   }
   day(date=this.now()){
     const key=localDay(date);
@@ -131,8 +168,8 @@ export class StudyPlanner {
     const rules={new:w=>!seen(w),due,wrong,saved:w=>saved.has(w.id),all:()=>true};
     const counts=Object.fromEntries(Object.entries(rules).map(([k,fn])=>[k,base.filter(fn).length]));
     const rows=base.filter(rules[s.source]).sort((a,b)=>s.source==='due'?(new Date(cards[a.id]?.due??profile.words[a.id]?.due??0)-new Date(cards[b.id]?.due??profile.words[b.id]?.due??0))||a.frequency-b.frequency:a.frequency-b.frequency||a.word.localeCompare(b.word));
-    const chapters=Math.max(1,Math.ceil(rows.length/100)),chapter=Math.min(s.chapter,chapters-1);
-    const range=rows.slice(chapter*100,chapter*100+100),pool=range.slice(0,s.batch);
+    const chunk=Math.max(100,s.batch),chapters=Math.max(1,Math.ceil(rows.length/chunk)),chapter=Math.min(s.chapter,chapters-1);
+    const range=rows.slice(chapter*chunk,(chapter+1)*chunk),pool=range.slice(0,s.batch);
     const recallRequired=['due','wrong'].includes(s.source);
     const value={settings:{...s,chapter,recall:recallRequired||s.recall},recallRequired,counts,chapters,available:rows.length,rangeCount:range.length,pool,preview:pool.map(w=>({id:w.id,word:w.word,meaning:w.meaning,phonetic:w.phonetic??''})),sourceLabel:SOURCES[s.source]};
     if(this.selectionCache.size>=24)this.selectionCache.clear();

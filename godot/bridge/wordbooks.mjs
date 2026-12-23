@@ -16,6 +16,17 @@ for(const pool of pools.values())for(const word of pool){
 }
 const basicWords=new Set([...pools.values()].flatMap(rows=>rows.filter(w=>w.frequency>0&&w.frequency<=2000).map(w=>w.word.toLowerCase())));
 let builtInMeanings;
+let builtInIds;
+export function builtInWordId(term) {
+  if (!builtInIds) {
+    builtInIds = new Map();
+    for (const word of WORDS) {
+      const key=word.word.toLowerCase();
+      if (!builtInIds.has(key)) builtInIds.set(key,word.id);
+    }
+  }
+  return builtInIds.get(term);
+}
 export function lookupBuiltInMeaning(term) {
   if (!builtInMeanings) {
     builtInMeanings = new Map();

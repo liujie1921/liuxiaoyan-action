@@ -34,13 +34,26 @@ export function activeCustomWords(profile) {
 // apostrophes and spaces unambiguously, even after a replacement import.
 const wordId = word => 'custom:term-' + word.replaceAll("'", '0').replaceAll(' ', '1');
 
-export function editCustomBook(previous, {name, text}, lookup = () => null) {
+// A word that already exists in a built-in book (for example the IELTS book)
+// keeps the built-in word id, so progress is shared between the two books.
+export function normalizeCustomBook(book, resolveId = () => undefined) {
+  if (!book) return {book:null, aliases:new Map()};
+  const aliases = new Map();
+  const words = book.words.map(word => {
+    const id = resolveId(word.word) ?? word.id;
+    if (id !== word.id) aliases.set(word.id, id);
+    return id === word.id ? word : {...word, id};
+  });
+  return {book:{...book, words}, aliases};
+}
+
+export function editCustomBook(previous, {name, text}, lookup = () => null, resolveId = () => undefined) {
   if (typeof name !== 'string') throw Error('请填写词书名称。');
   name = name.trim();
   if (!name || name.length > 16 || /[\r\n]/.test(name)) throw Error('词书名称需要 1 至 16 个字符。');
   if (text===null && previous) return {...previous,name};
   const {rows} = parseWordbook(text,previous?.words ?? [],lookup);
-  const words = rows.map(({word,meaning,old})=>({...old,id:old?.id ?? wordId(word),
+  const words = rows.map(({word,meaning,old})=>({...old,id:resolveId(word) ?? old?.id ?? wordId(word),
     word,meaning,pack:CUSTOM_BOOK_ID,example:old?.example ?? '',translation:old?.translation ?? ''}));
   return {name,words};
 }

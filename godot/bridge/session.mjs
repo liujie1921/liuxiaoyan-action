@@ -2,9 +2,9 @@ import './loader.mjs';
 import { readFileSync, writeFileSync, renameSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import {BOOKS,requireBook,bookPool,bookCatalog,allBookWords,lookupBuiltInMeaning,WORD_DIFFICULTIES,wordsAtDifficulty} from './wordbooks.mjs';
-import {activeCustomWords,attachCustomBook,customBookEditor,CUSTOM_BOOK_ID,editCustomBook,getCustomBook,hasCustomBook,previewCustomBook} from './custom-book.mjs';
-import {StudyPlanner} from './study.mjs';
+import {BOOKS,requireBook,bookPool,bookCatalog,allBookWords,lookupBuiltInMeaning,builtInWordId,WORD_DIFFICULTIES,wordsAtDifficulty} from './wordbooks.mjs';
+import {activeCustomWords,attachCustomBook,customBookEditor,CUSTOM_BOOK_ID,editCustomBook,getCustomBook,hasCustomBook,normalizeCustomBook,previewCustomBook} from './custom-book.mjs';
+import {StudyPlanner,MAX_BATCH,MAX_GOAL} from './study.mjs';
 import {StudyMission} from './study-mission.mjs';
 import {migrateProgression,progressionSummary,claimLevels,setSupplyEnabled,applyLevelPerks,recordWallet,learningLevel,leaderboardWorshipStatus,claimLeaderboardWorship} from './progression.mjs';
 import {migrateRecruitment,recruitmentSummary,awardRecall,awardRecognition,isUnlocked,recruit,drawRecruit,buySupply,deploySupplies} from './recruitment.mjs';
@@ -17,16 +17,52 @@ const [duel, learning, expedition, data, words, growth, combat, notebook, audio,
 ].map(name => import(root + name + '.ts')));
 const FAVORITES_PAGE_SIZE=6;
 const favoriteBookWords=new Map(BOOKS.flatMap(book=>allBookWords(book.id).map(word=>[word.id,word])));
+const mergeLegacyProgress=(a,b)=>({attempts:(a.attempts??0)+(b.attempts??0),correct:(a.correct??0)+(b.correct??0),
+  streak:Math.max(a.streak??0,b.streak??0),lastSeen:[a.lastSeen,b.lastSeen].filter(Boolean).sort().pop()??'',
+  due:Math.max(Number(a.due)||0,Number(b.due)||0)});
+function migrateNotebookIds(book,aliases){
+  if(!book)return book;
+  const map=id=>aliases.get(id)??id;let changed=false;
+  const saved=[];for(const id of book.saved??[]){const next=map(id);if(next!==id)changed=true;if(!saved.includes(next))saved.push(next);}
+  const notes={};for(const [id,value] of Object.entries(book.notes??{})){const next=map(id);if(next!==id)changed=true;if(!Object.hasOwn(notes,next))notes[next]=value;}
+  return changed?{...book,saved,notes}:book;
+}
+function migrateCustomIdProfile(profile,aliases){
+  if(!aliases?.size)return profile;
+  const words={...profile.words};let changed=false;
+  for(const [from,to] of aliases){
+    if(!Object.hasOwn(words,from))continue;
+    words[to]=Object.hasOwn(words,to)?mergeLegacyProgress(words[to],words[from]):words[from];
+    delete words[from];changed=true;
+  }
+  const records=profile.records?.map(record=>record.words?.some(w=>aliases.has(w.id))?
+    {...record,words:record.words.map(w=>aliases.has(w.id)?{...w,id:aliases.get(w.id)}:w)}:record);
+  if(records&&records.some((r,i)=>r!==profile.records[i]))changed=true;
+  const notebook=migrateNotebookIds(profile.notebook,aliases);
+  if(notebook!==profile.notebook)changed=true;
+  return changed?{...profile,words,records,notebook}:profile;
+}
 export class Session {
   constructor(savePath,{drawOnly=false}={}) {
     this.savePath = savePath;
     this.drawOnly = drawOnly;
     this.profile = savePath && existsSync(savePath) ? learning.parseBackup(readFileSync(savePath, 'utf8')) : learning.emptyProfile();
     this.customBookPath=savePath?savePath+'.custom-book.json':null;
+    let aliases=new Map();
     if(this.customBookPath&&existsSync(this.customBookPath)){
       const saved=JSON.parse(readFileSync(this.customBookPath,'utf8'));
       this.customBook={name:saved.name,words:saved.rows.map(([id,word,meaning,example='',translation=''])=>({id,word,meaning,example,translation,pack:CUSTOM_BOOK_ID}))};
-    }else this.customBook=getCustomBook(this.profile);
+      const normalized=normalizeCustomBook(this.customBook,builtInWordId);
+      this.customBook=normalized.book;aliases=normalized.aliases;
+      if(aliases.size){
+        const synced={name:this.customBook.name,rows:this.customBook.words.map(w=>w.example||w.translation?
+          [w.id,w.word,w.meaning,w.example,w.translation]:[w.id,w.word,w.meaning])};
+        writeFileSync(this.customBookPath+'.tmp',JSON.stringify(synced));renameSync(this.customBookPath+'.tmp',this.customBookPath);
+      }
+    }else{
+      const normalized=normalizeCustomBook(getCustomBook(this.profile),builtInWordId);
+      this.customBook=normalized.book;aliases=normalized.aliases;
+    }
     attachCustomBook(this.profile,this.customBook);
     const available=id=>BOOKS.some(b=>b.id===id)||(id===CUSTOM_BOOK_ID&&hasCustomBook(this.profile));
     this.bookSettings={selected:'cet4',recall:false};
@@ -36,6 +72,11 @@ export class Session {
     }
     this.study=new StudyPlanner(savePath?savePath+'.study.json':null);
     if(available(this.study.data.settings.selectedBook))this.bookSettings.selected=this.study.data.settings.selectedBook;
+    if(aliases.size){
+      const remapped=migrateCustomIdProfile(this.profile,aliases);
+      if(remapped!==this.profile)this.save(remapped);
+      this.study.remapWordIds(aliases);
+    }
     const migrated=migrateProgression(migrateRecruitment(this.profile,this.study));
     if(migrated!==this.profile)this.save(migrated);
     this.learningRewards={xp:0,coins:0,newWords:0,reviewWords:0};
@@ -113,7 +154,7 @@ export class Session {
   }
   saveBookPlan({id,batch,goal,difficulty}){
     requireBook(id,this.profile);
-    if(![5,10,15].includes(batch)||![5,10,20,30].includes(goal))throw Error('请选择支持的每轮词数与每日目标。');
+    if(!Number.isInteger(batch)||batch<1||batch>MAX_BATCH||!Number.isInteger(goal)||goal<1||goal>MAX_GOAL)throw Error(`每轮词数 1 至 ${MAX_BATCH}、每日目标 1 至 ${MAX_GOAL}，请填写整数。`);
     // The study file is authoritative for the saved plan. The book file remains a legacy mirror.
     this.study.configure({selectedBook:id,batch,goal,difficulty,chapter:0,planMode:'daily'},this.profile);
     this.bookSettings={...this.bookSettings,selected:id};
@@ -231,7 +272,7 @@ export class Session {
     }
     if (action === 'custom_book_save') {
       if(this.state&&!this.state.outcome)throw Error('请先完成当前行动，再编辑自定义词书。');
-      const book=editCustomBook(this.customBook,p,lookupBuiltInMeaning);
+      const book=editCustomBook(this.customBook,p,lookupBuiltInMeaning,builtInWordId);
       if(this.customBookPath){
         mkdirSync(dirname(this.customBookPath),{recursive:true});
         const saved={name:book.name,rows:book.words.map(w=>w.example||w.translation?
@@ -387,7 +428,7 @@ export class Session {
         const keep=p.saved??!exists;
         if(keep&&!exists&&book.saved.length>=1000)throw Error('已收藏 1000 个单词，请先移除部分收藏。');
         if(keep!==exists){
-          const definition=keep&&this.word?.pack===CUSTOM_BOOK_ID&&!book.custom.some(w=>w.id===id)?this.word:null;
+          const definition=keep&&this.word?.pack===CUSTOM_BOOK_ID&&id.startsWith('custom:term-')&&!book.custom.some(w=>w.id===id)?this.word:null;
           const removeDefinition=!keep&&book.customBookLocal&&id.startsWith('custom:term-')&&!Object.hasOwn(book.notes,id);
           const custom=definition?[...book.custom,definition]:removeDefinition?book.custom.filter(w=>w.id!==id):book.custom;
           this.save({...this.profile,notebook:{...book,custom,

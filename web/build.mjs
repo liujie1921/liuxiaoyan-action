@@ -38,8 +38,18 @@ const htmlFile=path.join(docs,'index.html');
 if(existsSync(htmlFile)&&existsSync(path.join(docs,'index.js'))){
   const html=readFileSync(htmlFile,'utf8');
   const versioned=name=>`${name}?v=${createHash('sha256').update(readFileSync(path.join(docs,name))).digest('hex').slice(0,16)}`;
-  const updated=html.replace(/const learningFile='learning\.js(?:\?v=[a-f0-9]+)?',engineFile='index\.js(?:\?v=[a-f0-9]+)?';/,
-    () => `const learningFile='${versioned('learning.js')}',engineFile='${versioned('index.js')}';`);
+  const stamp=text=>text.replace(/const learningFile='learning\.js(?:\?v=[^']+)?',engineFile='index\.js(?:\?v=[^']+)?';/,
+    () => `const learningFile='${versioned('learning.js')}',engineFile='${versioned('index.js')}';`)
+    .replace(/(<script[^>]+src=["'])learning\.js(?:\?v=[^"']*)?(["'])/g,
+      (_,start,end) => `${start}${versioned('learning.js')}${end}`);
+  const updated=stamp(html);
   if(updated!==html)writeFileSync(htmlFile,updated);
+  // The legacy full engine page keeps its own inline loader constants.
+  const fullFile=path.join(docs,'full.html');
+  if(existsSync(fullFile)){
+    const full=readFileSync(fullFile,'utf8');
+    const stamped=stamp(full);
+    if(stamped!==full)writeFileSync(fullFile,stamped);
+  }
 }
 console.log('GitHub browser bundle built from latest Godot gameplay source.');
