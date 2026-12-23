@@ -12,6 +12,8 @@
   const IELTS_UNIT_COUNT = 22;
   const IELTS_DAILY_MAX = 200;
   const DAILY_WORDS_DEFAULT = 100;
+  const GROUP_WORDS_DEFAULT = 20;
+  const GROUP20_KEY = 'liuxiaoyan-action:lite:group20:v1';
 
   const S = {
     st: null,
@@ -33,10 +35,10 @@
     try {
       const p = JSON.parse(localStorage.getItem(PLAN_KEY) || 'null');
       if (p && Number.isInteger(p.unitSize) && Number.isInteger(p.unitDays) && p.unitSize > 0 && p.unitDays > 0) {
-        return { unitSize: p.unitSize, unitDays: p.unitDays, ieltsDays: (Number.isInteger(p.ieltsDays) && p.ieltsDays > 0) ? Math.min(60, p.ieltsDays) : 3, dailyWords: (Number.isInteger(p.dailyWords) && p.dailyWords >= 1 && p.dailyWords <= IELTS_DAILY_MAX) ? p.dailyWords : DAILY_WORDS_DEFAULT };
+        return { unitSize: p.unitSize, unitDays: p.unitDays, ieltsDays: (Number.isInteger(p.ieltsDays) && p.ieltsDays > 0) ? Math.min(60, p.ieltsDays) : 3, dailyWords: (Number.isInteger(p.dailyWords) && p.dailyWords >= 1 && p.dailyWords <= IELTS_DAILY_MAX) ? p.dailyWords : DAILY_WORDS_DEFAULT, groupWords: (Number.isInteger(p.groupWords) && p.groupWords >= 1 && p.groupWords <= IELTS_DAILY_MAX) ? p.groupWords : GROUP_WORDS_DEFAULT };
       }
     } catch (_) { /* ignore */ }
-    return { unitSize: 150, unitDays: 3, ieltsDays: 3, dailyWords: DAILY_WORDS_DEFAULT };
+    return { unitSize: 150, unitDays: 3, ieltsDays: 3, dailyWords: DAILY_WORDS_DEFAULT, groupWords: GROUP_WORDS_DEFAULT };
   }
   function savePlan() {
     try { localStorage.setItem(PLAN_KEY, JSON.stringify(S.plan)); } catch (_) { /* ignore */ }
@@ -118,6 +120,23 @@
       localStorage.setItem(DAILY100_KEY, '1');
     } catch (_) { /* ignore：设置失败不阻塞页面载入 */ }
   }
+  /** 一次性引入分组：每天的目标词数拆成若干组，每组默认 20 词（可调），学完一组回首页再开下一组。
+   *  之前的版本把「每轮词数」和「每日词数」绑在一起（batch = goal = 每天词数），这里把 batch 重新定义为每组词数并设为 20，每日词数保持用户已有的值。只生效一次。 */
+  function applyGroup20Once() {
+    try {
+      if (localStorage.getItem(GROUP20_KEY) === '1') return;
+      const s = (S.st && S.st.study && S.st.study.settings) || {};
+      const prevBatch = Number(s.batch) || 0, prevGoal = Number(s.goal) || 0;
+      const daily = Math.max(1, Math.min(IELTS_DAILY_MAX, (Number.isInteger(S.plan.dailyWords) && S.plan.dailyWords > 0) ? S.plan.dailyWords : (prevGoal || DAILY_WORDS_DEFAULT)));
+      S.plan = { ...S.plan, dailyWords: daily, groupWords: GROUP_WORDS_DEFAULT };
+      savePlan();
+      if (prevBatch !== GROUP_WORDS_DEFAULT || prevGoal !== daily) {
+        S.st = cmd('study_settings', { batch: GROUP_WORDS_DEFAULT, goal: daily, answerMode: s.answerMode || 'spelling', planMode: 'daily' });
+      }
+      localStorage.setItem(GROUP20_KEY, '1');
+      S.msg = '已开启分组学习：每组 ' + GROUP_WORDS_DEFAULT + ' 词（可调），每天 ' + daily + ' 词（约 ' + Math.ceil(daily / GROUP_WORDS_DEFAULT) + ' 组）。原有学习记录全部保留。';
+    } catch (_) { /* ignore：设置失败不阻塞页面载入 */ }
+  }
 
   /* ============================== 启动 ============================== */
   async function boot() {
@@ -127,6 +146,7 @@
       S.st = cmd('state');
       if (!S.st || S.st.ok === false) throw new Error((S.st && S.st.error) || '无法读取学习存档');
       applyDaily100Once();
+      applyGroup20Once();
       renderHome();
     } catch (e) {
       app.innerHTML = '<div class="boot error">载入失败：' + esc(e && e.message || e) + '</div>';
@@ -167,7 +187,11 @@
     const curBatch = Number(settings.batch) || 0, curGoal = Number(settings.goal) || 0;
     const dailyWords = Math.max(1, Math.min(IELTS_DAILY_MAX, (Number.isInteger(S.plan.dailyWords) && S.plan.dailyWords > 0)
       ? S.plan.dailyWords
-      : ((curBatch === curGoal && curBatch >= 1 && curBatch <= IELTS_DAILY_MAX) ? curBatch : DAILY_WORDS_DEFAULT)));
+      : ((curGoal >= 1 && curGoal <= IELTS_DAILY_MAX) ? curGoal : DAILY_WORDS_DEFAULT)));
+    const groupWords = Math.max(1, Math.min(IELTS_DAILY_MAX, (Number.isInteger(S.plan.groupWords) && S.plan.groupWords > 0)
+      ? S.plan.groupWords
+      : ((curBatch >= 1 && curBatch <= IELTS_DAILY_MAX) ? curBatch : GROUP_WORDS_DEFAULT)));
+    const groupsPerDay = Math.max(1, Math.ceil(dailyWords / groupWords));
     const remainNew = Math.max(0, total - seen);
     const dailyDays = remainNew > 0 ? Math.ceil(remainNew / dailyWords) : 0;
 
@@ -175,7 +199,11 @@
     let mainLabel = '开始今日学习', mainAction = 'daily';
     if (resumable) { mainLabel = '继续未完成的学习'; mainAction = 'resume'; }
     else if (daily.action === 'checkin') { mainLabel = '完成今日打卡'; mainAction = 'checkin'; }
-    else if (daily.action === 'learn') { mainLabel = '开始今日学习 · ' + (daily.count || '') + ' 词'; mainAction = 'daily'; }
+    else if (daily.action === 'learn') {
+      const per = Number(daily.count) || 0;
+      mainLabel = (count > 0 && count < goal ? '学下一组 · ' : '开始今日学习 · ') + per + ' 词' + (goal > per ? '（今日 ' + count + '/' + goal + '）' : '');
+      mainAction = 'daily';
+    }
     else if (daily.action === 'review') { mainLabel = '复习到期词 · ' + (daily.count || '') + ' 词'; mainAction = 'daily'; }
     else if (daily.action === 'done') { mainLabel = '今日已达标 · 加练一组'; mainAction = 'extra'; }
     else if (daily.action === 'empty') { mainLabel = '暂无新词 · 复习已学词'; mainAction = 'extra'; }
@@ -218,12 +246,13 @@
           '<div class="plan-grid">' +
             '<div class="field"><label>几天学完一个单元</label><input id="unit-days" type="number" inputmode="numeric" min="1" max="60" step="1" value="' + unitDays + '"></div>' +
             '<div class="field"><label>或：每天固定词数（跨章连续，1–200）</label><input id="daily-words" type="number" inputmode="numeric" min="1" max="200" step="1" value="' + dailyWords + '"></div>' +
+            '<div class="field"><label>每组词数（默认 20，1–200）</label><input id="group-words" type="number" inputmode="numeric" min="1" max="200" step="1" value="' + groupWords + '"></div>' +
           '</div>' +
-          '<div class="plan-sum" id="plan-sum">第 ' + (draftUnit + 1) + ' 单元「' + esc(draftName) + '」<b>' + draftUnitSize + '</b> 词，分 <b>' + unitDays + '</b> 天 → 每天 <b>' + dailyTarget + '</b> 词（每轮词数 = 每日词数 = ' + dailyTarget + '）</div>' +
-          '<div class="plan-sum" id="daily-sum" style="margin-top:8px">按天学：从第 <b>' + (draftUnit + 1) + '</b> 单元开始跨章连续学，本书共 <b>' + total + '</b> 词，已见 ' + seen + '，剩余 <b>' + remainNew + '</b> 词 → 每天 <b>' + dailyWords + '</b> 词约 <b>' + dailyDays + '</b> 天学完（每轮词数 = 每日目标 = ' + dailyWords + '，不含复习）。</div>' +
+          '<div class="plan-sum" id="plan-sum">第 ' + (draftUnit + 1) + ' 单元「' + esc(draftName) + '」<b>' + draftUnitSize + '</b> 词，分 <b>' + unitDays + '</b> 天 → 每天 <b>' + dailyTarget + '</b> 词（每组 <b>' + groupWords + '</b> 词，约 <b>' + Math.ceil(dailyTarget / groupWords) + '</b> 组）</div>' +
+          '<div class="plan-sum" id="daily-sum" style="margin-top:8px">按天学：从第 <b>' + (draftUnit + 1) + '</b> 单元开始跨章连续学，本书共 <b>' + total + '</b> 词，已见 ' + seen + '，剩余 <b>' + remainNew + '</b> 词 → 每天 <b>' + dailyWords + '</b> 词（每组 <b>' + groupWords + '</b> 词，约 <b>' + groupsPerDay + '</b> 组）约 <b>' + dailyDays + '</b> 天学完（不含复习）。</div>' +
           '<div class="row-actions"><button class="btn primary" id="apply-plan">保存并学习第 ' + (draftUnit + 1) + ' 单元</button>' +
-          '<button class="btn" id="apply-daily">按天学：每天 ' + dailyWords + ' 词</button>' +
-          '<span class="note" style="margin:0">22 个单元对应《雅思词汇真经》原书的 22 个主题章节：章名、章内逻辑词群与先后顺序照原书，各章词数不同（49–419 词），不再按词数均分。上面两种排法二选一：按单元排 = 本章词数 ÷ 天数向上取整，某天本章剩余不足时自动并入下一章；按天排 = 每天固定词数，直接跨章连续往下学（推荐每天 100 词）。</span></div>' +
+          '<button class="btn" id="apply-daily">按天学：每天 ' + dailyWords + ' 词 · 每组 ' + groupWords + ' 词</button>' +
+          '<span class="note" style="margin:0">22 个单元对应《雅思词汇真经》原书的 22 个主题章节：章名、章内逻辑词群与先后顺序照原书，各章词数不同（49–419 词），不再按词数均分。上面两种排法二选一：按单元排 = 本章词数 ÷ 天数向上取整，某天本章剩余不足时自动并入下一章；按天排 = 每天固定词数，直接跨章连续往下学（推荐每天 100 词、每组 20 词）。每天的目标会拆成若干组，每组学完先回忆本组词，再回首页开下一组。</span></div>' +
         '</div>';
     } else {
       planCardHtml =
@@ -237,14 +266,15 @@
             '<div class="field"><label>每单元词数</label><input id="unit-size" type="number" inputmode="numeric" min="10" max="5000" step="10" value="' + unitSize + '"></div>' +
             '<div class="field"><label>几天学完一个单元</label><input id="unit-days" type="number" inputmode="numeric" min="1" max="60" step="1" value="' + unitDays + '"></div>' +
           '</div>' +
-          '<div class="plan-sum" id="plan-sum">每单元 <b>' + unitSize + '</b> 词，分 <b>' + unitDays + '</b> 天 → 每天 <b>' + dailyTarget + '</b> 词（每轮词数 = 每日词数 = ' + dailyTarget + '）</div>' +
+          '<div class="plan-sum" id="plan-sum">每单元 <b>' + unitSize + '</b> 词，分 <b>' + unitDays + '</b> 天 → 每天 <b>' + dailyTarget + '</b> 词（每组 <b>' + groupWords + '</b> 词，约 <b>' + Math.ceil(dailyTarget / groupWords) + '</b> 组）</div>' +
           '<div class="plan-grid" style="margin-top:10px">' +
             '<div class="field"><label>或：每天固定词数（跨单元连续，1–200）</label><input id="daily-words" type="number" inputmode="numeric" min="1" max="200" step="1" value="' + dailyWords + '"></div>' +
+            '<div class="field"><label>每组词数（默认 20，1–200）</label><input id="group-words" type="number" inputmode="numeric" min="1" max="200" step="1" value="' + groupWords + '"></div>' +
           '</div>' +
-          '<div class="plan-sum" id="daily-sum" style="margin-top:8px">按天学：本书共 <b>' + total + '</b> 词，已见 ' + seen + '，剩余 <b>' + remainNew + '</b> 词 → 每天 <b>' + dailyWords + '</b> 词约 <b>' + dailyDays + '</b> 天学完（每轮词数 = 每日目标 = ' + dailyWords + '，不含复习）。</div>' +
+          '<div class="plan-sum" id="daily-sum" style="margin-top:8px">按天学：本书共 <b>' + total + '</b> 词，已见 ' + seen + '，剩余 <b>' + remainNew + '</b> 词 → 每天 <b>' + dailyWords + '</b> 词（每组 <b>' + groupWords + '</b> 词，约 <b>' + groupsPerDay + '</b> 组）约 <b>' + dailyDays + '</b> 天学完（不含复习）。</div>' +
           '<div class="row-actions"><button class="btn primary" id="apply-plan">应用计划并切换到这本词书</button>' +
-          '<button class="btn" id="apply-daily">按天学：每天 ' + dailyWords + ' 词</button>' +
-          '<span class="note" style="margin:0">应用后每轮词数 = 每日目标，无需一天内多次切组。按单元排与按天排二选一；按天排每天固定词数、跨单元连续往下学。</span></div>' +
+          '<button class="btn" id="apply-daily">按天学：每天 ' + dailyWords + ' 词 · 每组 ' + groupWords + ' 词</button>' +
+          '<span class="note" style="margin:0">应用后每天的目标会拆成若干组（每组默认 20 词、可调），每组学完先回忆本组词，再回首页开下一组。按单元排与按天排二选一；按天排每天固定词数、跨单元连续往下学。</span></div>' +
         '</div>';
     }
 
@@ -273,9 +303,9 @@
 
       planCardHtml +
 
-      '<details class="more"><summary>手动调整：每轮词数 / 每日目标 / 倒计时音效</summary><div class="inner">' +
+      '<details class="more"><summary>手动调整：每组词数 / 每日目标 / 倒计时音效</summary><div class="inner">' +
         '<div class="plan-grid">' +
-          '<div class="field"><label>每轮词数（1–200）</label><input id="set-batch" type="number" inputmode="numeric" min="1" max="200" step="1" value="' + (settings.batch || 10) + '"></div>' +
+          '<div class="field"><label>每组词数（1–200，默认 20）</label><input id="set-batch" type="number" inputmode="numeric" min="1" max="200" step="1" value="' + (settings.batch || GROUP_WORDS_DEFAULT) + '"></div>' +
           '<div class="field"><label>每日目标（1–2000）</label><input id="set-goal" type="number" inputmode="numeric" min="1" max="2000" step="1" value="' + (settings.goal || 20) + '"></div>' +
         '</div>' +
         '<div class="row-actions"><button class="btn" id="save-settings">保存设置</button>' +
@@ -284,7 +314,7 @@
           '<option value="basic"' + (settings.difficulty === 'basic' ? ' selected' : '') + '>优先基础词</option>' +
           '<option value="skip_basic"' + (settings.difficulty === 'skip_basic' ? ' selected' : '') + '>跳过基础词</option>' +
         '</select></div>' +
-        '<div class="note">当前：每轮 ' + (settings.batch || '?') + ' 词 · 每日 ' + (settings.goal || '?') + ' 词 · 答题方式 拼写。修改只影响之后的安排，不会改动已有的学习记录。</div>' +
+        '<div class="note">当前：每组 ' + (settings.batch || '?') + ' 词 · 每日 ' + (settings.goal || '?') + ' 词 · 答题方式 拼写。修改只影响之后的安排，不会改动已有的学习记录。</div>' +
         '<div class="sound-row">' +
           '<label><input type="checkbox" id="sound-toggle"' + (S.sound.on ? ' checked' : '') + '> 倒计时提示音</label>' +
           '<label>音量 <input id="sound-vol" type="range" min="0" max="100" step="5" value="' + Math.round(S.sound.vol * 100) + '"><span id="sound-vol-val">' + Math.round(S.sound.vol * 100) + '%</span></label>' +
@@ -330,14 +360,20 @@
     const seenNow = Number(selBookNow.seen) || 0;
     const remainNow = Math.max(0, totalNow - seenNow);
 
-    const us = $('#unit-size'), ud = $('#unit-days'), sum = $('#plan-sum');
+    const us = $('#unit-size'), ud = $('#unit-days'), sum = $('#plan-sum'), gw = $('#group-words');
+    function readGroup() {
+      const g = Math.floor(Number(gw && gw.value));
+      return (Number.isInteger(g) && g >= 1 && g <= IELTS_DAILY_MAX) ? g : null;
+    }
     function updateSum() {
       const b = Math.max(1, Math.min(60, Math.floor(Number(ud.value) || 0)));
       const a = ieltsNow ? unitWordsNow(draftUnitNow) : Math.max(1, Math.floor(Number(us.value) || 0));
       const per = Math.ceil(a / b);
       const d = Math.min(IELTS_DAILY_MAX, per);
+      const g = readGroup();
       const label = ieltsNow ? ('第 ' + (draftUnitNow + 1) + ' 单元「' + esc(unitNameNow(draftUnitNow)) + '」<b>' + a + '</b> 词') : ('每单元 <b>' + a + '</b> 词');
-      if (sum) sum.innerHTML = label + '，分 <b>' + b + '</b> 天 → 每天 <b>' + d + '</b> 词（每轮词数 = 每日词数 = ' + d + '）' + (per > IELTS_DAILY_MAX ? ' <span style="color:var(--accent)">每天超过 200 词上限，将按 200 词安排</span>' : '');
+      const groupText = g ? ('每组 <b>' + g + '</b> 词，约 <b>' + Math.ceil(d / g) + '</b> 组') : '<span style="color:var(--accent)">每组词数请填 1–200 的整数</span>';
+      if (sum) sum.innerHTML = label + '，分 <b>' + b + '</b> 天 → 每天 <b>' + d + '</b> 词（' + groupText + '）' + (per > IELTS_DAILY_MAX ? ' <span style="color:var(--accent)">每天超过 200 词上限，将按 200 词安排</span>' : '');
     }
     if (us) us.addEventListener('input', updateSum);
     if (ud) ud.addEventListener('input', updateSum);
@@ -347,26 +383,31 @@
       const d = Math.floor(Number(dw && dw.value));
       if (!dsum) return;
       if (!Number.isInteger(d) || d < 1 || d > IELTS_DAILY_MAX) { dsum.textContent = '每天词数请填 1–200 的整数。'; return; }
+      const g = readGroup();
+      if (!g) { dsum.innerHTML = '每组词数请填 1–200 的整数。'; return; }
       const days = remainNow > 0 ? Math.ceil(remainNow / d) : 0;
       const from = ieltsNow ? ('从第 <b>' + (draftUnitNow + 1) + '</b> 单元「' + esc(unitNameNow(draftUnitNow)) + '」开始跨章连续学，') : '跨单元连续学，';
-      dsum.innerHTML = '按天学：' + from + '本书共 <b>' + totalNow + '</b> 词，已见 ' + seenNow + '，剩余 <b>' + remainNow + '</b> 词 → 每天 <b>' + d + '</b> 词约 <b>' + days + '</b> 天学完（每轮词数 = 每日目标 = ' + d + '，不含复习）。';
+      dsum.innerHTML = '按天学：' + from + '本书共 <b>' + totalNow + '</b> 词，已见 ' + seenNow + '，剩余 <b>' + remainNow + '</b> 词 → 每天 <b>' + d + '</b> 词（每组 <b>' + g + '</b> 词，约 <b>' + Math.ceil(d / g) + '</b> 组）约 <b>' + days + '</b> 天学完（不含复习）。';
     }
     if (dw) dw.addEventListener('input', updateDailySum);
+    if (gw) gw.addEventListener('input', () => { updateSum(); updateDailySum(); });
 
     const applyDaily = $('#apply-daily');
     if (applyDaily) applyDaily.addEventListener('click', () => {
       const daily = Math.floor(Number(dw && dw.value));
       if (!Number.isInteger(daily) || daily < 1 || daily > IELTS_DAILY_MAX) { S.msg = '每天词数请填 1–200 的整数。'; renderHome(); return; }
+      const group = readGroup();
+      if (!group) { S.msg = '每组词数请填 1–200 的整数。'; renderHome(); return; }
       const settings = (st0.study && st0.study.settings) || {};
       try {
-        S.plan = { ...S.plan, dailyWords: daily };
+        S.plan = { ...S.plan, dailyWords: daily, groupWords: group };
         savePlan();
-        const payload = { id: selNow, batch: daily, goal: daily, difficulty: settings.difficulty || 'all' };
+        const payload = { id: selNow, batch: group, goal: daily, difficulty: settings.difficulty || 'all' };
         if (ieltsNow) payload.chapter = draftUnitNow;
         cmd('book_plan_save', payload);
-        S.st = cmd('study_settings', { batch: daily, goal: daily, answerMode: 'spelling', planMode: 'daily' });
+        S.st = cmd('study_settings', { batch: group, goal: daily, answerMode: 'spelling', planMode: 'daily' });
         S.draftUnit = null;
-        S.msg = '已设为每天 ' + daily + ' 词（每轮 ' + daily + ' 词）：' + (ieltsNow ? '从第 ' + (draftUnitNow + 1) + ' 单元「' + unitNameNow(draftUnitNow) + '」开始跨章连续学，' : '') + '本书剩余 ' + remainNow + ' 词，约 ' + (remainNow > 0 ? Math.ceil(remainNow / daily) : 0) + ' 天学完（不含复习）。原有学习记录全部保留。';
+        S.msg = '已设为每天 ' + daily + ' 词、每组 ' + group + ' 词（约 ' + Math.ceil(daily / group) + ' 组）：' + (ieltsNow ? '从第 ' + (draftUnitNow + 1) + ' 单元「' + unitNameNow(draftUnitNow) + '」开始跨章连续学，' : '') + '本书剩余 ' + remainNow + ' 词，约 ' + (remainNow > 0 ? Math.ceil(remainNow / daily) : 0) + ' 天学完（不含复习）。原有学习记录全部保留。';
         renderHome();
       } catch (e) { S.msg = '应用失败：' + e.message; renderHome(); }
     });
@@ -377,19 +418,21 @@
       if (!Number.isInteger(unitDays) || unitDays < 1 || unitDays > 60) { S.msg = '天数请填 1–60 的整数。'; renderHome(); return; }
       const unitSizeVal = ieltsNow ? unitWordsNow(draftUnitNow) : Math.floor(Number(us.value));
       if (!ieltsNow && (!Number.isInteger(unitSizeVal) || unitSizeVal < 1 || unitSizeVal > 5000)) { S.msg = '每单元词数请填 1–5000 的整数。'; renderHome(); return; }
+      const group = readGroup();
+      if (!group) { S.msg = '每组词数请填 1–200 的整数。'; renderHome(); return; }
       const perDay = Math.max(1, Math.min(IELTS_DAILY_MAX, Math.ceil(unitSizeVal / unitDays)));
       const settings = (st0.study && st0.study.settings) || {};
       try {
-        if (ieltsNow) S.plan = { ...S.plan, ieltsDays: unitDays }; else S.plan = { ...S.plan, unitSize: unitSizeVal, unitDays };
+        if (ieltsNow) S.plan = { ...S.plan, ieltsDays: unitDays, groupWords: group }; else S.plan = { ...S.plan, unitSize: unitSizeVal, unitDays, groupWords: group };
         savePlan();
-        const payload = { id: selNow, batch: perDay, goal: perDay, difficulty: settings.difficulty || 'all' };
+        const payload = { id: selNow, batch: group, goal: perDay, difficulty: settings.difficulty || 'all' };
         if (ieltsNow) payload.chapter = draftUnitNow;
         cmd('book_plan_save', payload);
-        S.st = cmd('study_settings', { batch: perDay, goal: perDay, answerMode: 'spelling', planMode: 'daily' });
+        S.st = cmd('study_settings', { batch: group, goal: perDay, answerMode: 'spelling', planMode: 'daily' });
         S.draftUnit = null;
         S.msg = ieltsNow
-          ? '已应用：第 ' + (draftUnitNow + 1) + ' 单元「' + unitNameNow(draftUnitNow) + '」' + unitSizeVal + ' 词，' + unitDays + ' 天学完，每天 ' + perDay + ' 词（每轮 ' + perDay + ' 词）。原有学习记录全部保留。'
-          : '已应用：每单元 ' + unitSizeVal + ' 词 / ' + unitDays + ' 天，每天 ' + Math.ceil(unitSizeVal / unitDays) + ' 词（每轮 ' + perDay + ' 词）。';
+          ? '已应用：第 ' + (draftUnitNow + 1) + ' 单元「' + unitNameNow(draftUnitNow) + '」' + unitSizeVal + ' 词，' + unitDays + ' 天学完，每天 ' + perDay + ' 词、每组 ' + group + ' 词（约 ' + Math.ceil(perDay / group) + ' 组）。原有学习记录全部保留。'
+          : '已应用：每单元 ' + unitSizeVal + ' 词 / ' + unitDays + ' 天，每天 ' + perDay + ' 词、每组 ' + group + ' 词（约 ' + Math.ceil(perDay / group) + ' 组）。';
         renderHome();
       } catch (e) { S.msg = '应用失败：' + e.message; renderHome(); }
     });
@@ -398,11 +441,13 @@
     if (sb) sb.addEventListener('click', () => {
       const batch = Math.floor(Number($('#set-batch').value));
       const goal = Math.floor(Number($('#set-goal').value));
-      if (!Number.isInteger(batch) || batch < 1 || batch > 200) { S.msg = '每轮词数请填 1–200 的整数。'; renderHome(); return; }
+      if (!Number.isInteger(batch) || batch < 1 || batch > 200) { S.msg = '每组词数请填 1–200 的整数。'; renderHome(); return; }
       if (!Number.isInteger(goal) || goal < 1 || goal > 2000) { S.msg = '每日目标请填 1–2000 的整数。'; renderHome(); return; }
       try {
+        S.plan = { ...S.plan, groupWords: batch, ...(goal <= IELTS_DAILY_MAX ? { dailyWords: goal } : {}) };
+        savePlan();
         S.st = cmd('study_settings', { batch, goal, answerMode: 'spelling' });
-        S.msg = '已保存：每轮 ' + batch + ' 词，每日目标 ' + goal + ' 词。';
+        S.msg = '已保存：每组 ' + batch + ' 词，每日目标 ' + goal + ' 词（约 ' + Math.ceil(goal / batch) + ' 组）。';
         renderHome();
       } catch (e) { S.msg = '保存失败：' + e.message; renderHome(); }
     });

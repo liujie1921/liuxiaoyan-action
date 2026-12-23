@@ -200,26 +200,31 @@ export class StudyPlanner {
     const key=JSON.stringify([book,this.data.settings,Math.floor(this.now().getTime()/1000)]);
     if(this.dailyCache?.key===key&&this.dailyCache.profile===profile)return this.dailyCache.value;
     const today=this.dayStatus(),remaining=Math.max(0,today.goal-today.count);
+    // 分组：dailySelection 每次只安排一组，大小取 settings.batch（轻量页默认 20，可调），且不超过当天剩余目标。
+    // 学完一组（先建立印象，再遮住回忆同一组词）回首页，再开下一组，直到当天目标达成可打卡。
+    const batch=Math.max(1,Number(this.data.settings.batch)||1);
+    const group=Math.max(1,Math.min(remaining||batch,batch));
     const due=this.selection(book,profile,ielts?{source:'due',pos:'all',chapter:0,recall:true,wholeBook:true}:{source:'due',pos:'all',chapter:0,recall:true});
     const fresh=this.selection(book,profile,{source:'new',pos:'all',chapter:ielts?this.data.settings.chapter:0,recall:false});
     let action='done',pool=[],recall=false,title='今日计划已完成',detail='当前没有到期词。下次到期再来复习，也可以进入自主练习。';
-    // 雅思真经按单元排期：当天还没学满新词时先用当前单元（必要时接下一单元）的新词补足每日目标，到期复习放在打卡后或新词不足时进行。
+    // 雅思真经按单元排期：当天还没学满新词时先用当前单元（必要时接下一单元）新词凑满这一组，到期复习放在打卡后或新词不足时进行。
     const preferFresh=ielts&&remaining>0&&fresh.available>0;
     if(today.ready&&!today.checked){action='checkin';title='完成今日打卡';detail='今日总目标已达到。打卡后，仍可继续复习到期词。';}
-    else if(!preferFresh&&due.available){action='review';pool=due.pool;recall=true;title='先复习到期词';detail='按到期时间从早到晚安排；根据中文独立拼写，提示后会穿插复测。';}
+    else if(!preferFresh&&due.available){action='review';pool=due.pool.slice(0,batch);recall=true;title='先复习到期词';detail=`本组 ${pool.length} 词：按到期时间从早到晚安排；根据中文独立拼写，提示后会穿插复测；学完一组回首页再开下一组。`;}
     else if(remaining&&fresh.available){
-      action='learn';pool=fresh.pool.slice(0,remaining);title='学习一组新词';detail='先看词义、听读音并拼写，再遮住英文回忆同一组单词。';
-      // 单元最后一天不足一个满轮时，用下一个单元的新词补齐每日目标，保证当天可以打卡。
-      if(ielts&&pool.length<remaining&&fresh.pool.length>=fresh.available){
+      action='learn';pool=fresh.pool.slice(0,group);title='学习一组新词';
+      detail=`本组 ${pool.length} 词：先看词义、听读音并拼写，再遮住英文回忆同一组单词；学完一组回首页再开下一组。`;
+      // 当前单元剩余新词不够一组时，用下一个单元的新词补齐这一组，避免停在小半组。
+      if(ielts&&pool.length<group&&fresh.pool.length>=fresh.available){
         let next=this.data.settings.chapter+1;
-        while(pool.length<remaining&&next<IELTS_UNIT_COUNT){
+        while(pool.length<group&&next<IELTS_UNIT_COUNT){
           const more=this.selection(book,profile,{source:'new',pos:'all',chapter:next,recall:false});
-          if(more.available)pool=pool.concat(more.pool.slice(0,remaining-pool.length));
+          if(more.available)pool=pool.concat(more.pool.slice(0,group-pool.length));
           next++;
         }
       }
     }
-    else if(due.available){action='review';pool=due.pool;recall=true;title='先复习到期词';detail='按到期时间从早到晚安排；根据中文独立拼写，提示后会穿插复测。';}
+    else if(due.available){action='review';pool=due.pool.slice(0,batch);recall=true;title='先复习到期词';detail=`本组 ${pool.length} 词：按到期时间从早到晚安排；根据中文独立拼写，提示后会穿插复测；学完一组回首页再开下一组。`;}
     else if(remaining){action='empty';title='当前范围暂无新词';detail='当前范围没有新词或到期词。可以切换难度、换一本词书，或自主练习已学内容。';}
     if(isChoice(this.data.settings.answerMode)&&pool.length)detail='四选一辨认词义，答后查看解析；错题会穿插重练，辨认不计入独立拼写掌握。';
     const value={action,title,detail,book,remaining,due:due.available,newAvailable:fresh.available,recall,pool,
