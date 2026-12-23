@@ -6,6 +6,7 @@
   const $ = sel => document.querySelector(sel);
   const PLAN_KEY = 'liuxiaoyan-action:lite:plan';
   const DAILY100_KEY = 'liuxiaoyan-action:lite:daily100:v1';
+  const SOUND_KEY = 'liuxiaoyan-action:lite:sound';
   const MODE_LABEL = { learn: '建立印象', recall: '遮住回忆', retest: '再测一次', reinforce: '穿插复述', choice: '四选一', fill: '填空' };
   const IELTS_ID = 'ielts';
   const IELTS_UNIT_COUNT = 22;
@@ -23,6 +24,8 @@
     paused: false,      // 学习页暂停态（暂停时倒计时不走、输入锁定，显示「继续 / 保存并退出」）
     msg: '',
     draftUnit: null,    // 单元网格里点选、尚未应用的雅思单元（从 0 开始）
+    sound: loadSoundCfg(), // 倒计时提示音配置：{ on, vol }，保存在本机
+    lastBeepSec: -1,    // 上一次已响过的整秒（同一轮倒计时内不重复响）
   };
 
   function loadPlan() {
@@ -37,6 +40,19 @@
   function savePlan() {
     try { localStorage.setItem(PLAN_KEY, JSON.stringify(S.plan)); } catch (_) { /* ignore */ }
   }
+  function loadSoundCfg() {
+    try {
+      const c = JSON.parse(localStorage.getItem(SOUND_KEY) || 'null');
+      if (c && typeof c === 'object') {
+        const vol = Number(c.vol);
+        return { on: c.on !== false, vol: Number.isFinite(vol) ? Math.max(0, Math.min(1, vol)) : 0.35 };
+      }
+    } catch (_) { /* ignore */ }
+    return { on: true, vol: 0.35 };
+  }
+  function saveSoundCfg() {
+    try { localStorage.setItem(SOUND_KEY, JSON.stringify(S.sound)); } catch (_) { /* ignore */ }
+  }
 
   /** 调桥接命令；失败抛出中文错误。返回快照。 */
   function cmd(action, payload = {}) {
@@ -45,6 +61,47 @@
     return r;
   }
   function refresh() { S.st = cmd('state'); return S.st; }
+
+  /* ============================== 倒计时提示音 ==============================
+   * 浏览器现场合成（WebAudio），不下载任何音频文件，几乎不增加体积。
+   * 最后 10 秒每秒轻滴一声，最后 4 秒音调变高；归零时响一声低音提示。 */
+  let audioCtx = null;
+  function ensureAudio() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') { try { audioCtx.resume().catch(() => {}); } catch (_) { /* ignore */ } }
+      return audioCtx;
+    } catch (_) { return null; }
+  }
+  function beep(freq, dur, gainScale, type, force) {
+    if (!S.sound.on && !force) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const t = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type || 'triangle';
+      osc.frequency.setValueAtTime(freq, t);
+      const peak = Math.max(0.0002, Math.max(0, S.sound.vol) * gainScale);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(t); osc.stop(t + dur + 0.02);
+      S.lastBeep = { freq, dur, peak, at: Date.now() };
+    } catch (_) { /* ignore */ }
+  }
+  function playCountdownTick(level, force) {
+    if (level === 1) beep(1040, 0.09, 0.5, 'triangle', force);   // 最后 4 秒：更亮的短促提示
+    else beep(760, 0.055, 0.26, 'triangle', force);               // 最后 10 秒：轻滴一声
+  }
+  function playTimeUp() {
+    beep(196, 0.34, 0.55, 'sawtooth');
+    setTimeout(() => beep(147, 0.4, 0.5, 'sawtooth'), 150);
+  }
 
   /** 一次性把每日/每轮词数设为 100（用户要求：一天 100 词）；只生效一次，之后尊重用户在页面上的手动修改。 */
   function applyDaily100Once() {
@@ -215,7 +272,7 @@
 
       planCardHtml +
 
-      '<details class="more"><summary>手动调整每轮词数与每日目标</summary><div class="inner">' +
+      '<details class="more"><summary>手动调整：每轮词数 / 每日目标 / 倒计时音效</summary><div class="inner">' +
         '<div class="plan-grid">' +
           '<div class="field"><label>每轮词数（1–200）</label><input id="set-batch" type="number" inputmode="numeric" min="1" max="200" step="1" value="' + (settings.batch || 10) + '"></div>' +
           '<div class="field"><label>每日目标（1–2000）</label><input id="set-goal" type="number" inputmode="numeric" min="1" max="2000" step="1" value="' + (settings.goal || 20) + '"></div>' +
@@ -227,6 +284,12 @@
           '<option value="skip_basic"' + (settings.difficulty === 'skip_basic' ? ' selected' : '') + '>跳过基础词</option>' +
         '</select></div>' +
         '<div class="note">当前：每轮 ' + (settings.batch || '?') + ' 词 · 每日 ' + (settings.goal || '?') + ' 词 · 答题方式 拼写。修改只影响之后的安排，不会改动已有的学习记录。</div>' +
+        '<div class="sound-row">' +
+          '<label><input type="checkbox" id="sound-toggle"' + (S.sound.on ? ' checked' : '') + '> 倒计时提示音</label>' +
+          '<label>音量 <input id="sound-vol" type="range" min="0" max="100" step="5" value="' + Math.round(S.sound.vol * 100) + '"><span id="sound-vol-val">' + Math.round(S.sound.vol * 100) + '%</span></label>' +
+          '<button class="btn" id="sound-test" type="button">试听</button>' +
+        '</div>' +
+        '<div class="note" style="margin-bottom:0">倒计时提示音：最后 10 秒每秒轻滴一声，最后 4 秒音调变高，倒计时归零时低音提示。声音由浏览器现场合成，不下载音频文件；开关与音量只保存在本机。</div>' +
       '</div></details>' +
       '<div class="note" style="margin-top:14px">雅思词汇真经与你自己的词书按同一个单词同步进度：在真经里学过的词，出现在自定义词书里时同样算已学；反过来也一样。原来那本 7298 词的扩展词表保留为《雅思扩展词（旧词表）》，旧进度、收藏与复习记录都还在。</div>';
 
@@ -347,6 +410,23 @@
     if (diff) diff.addEventListener('change', () => {
       try { S.st = cmd('study_settings', { difficulty: diff.value }); S.msg = '已切换词汇范围。'; renderHome(); }
       catch (e) { S.msg = '切换失败：' + e.message; renderHome(); }
+    });
+
+    const sndToggle = $('#sound-toggle'), sndVol = $('#sound-vol'), sndVal = $('#sound-vol-val'), sndTest = $('#sound-test');
+    if (sndToggle) sndToggle.addEventListener('change', () => {
+      S.sound.on = !!sndToggle.checked;
+      saveSoundCfg();
+      if (S.sound.on) ensureAudio();
+    });
+    if (sndVol) sndVol.addEventListener('input', () => {
+      S.sound.vol = Math.max(0, Math.min(1, Number(sndVol.value) / 100));
+      if (sndVal) sndVal.textContent = sndVol.value + '%';
+      saveSoundCfg();
+    });
+    if (sndTest) sndTest.addEventListener('click', () => {
+      ensureAudio();
+      playCountdownTick(0, true);
+      setTimeout(() => playCountdownTick(1, true), 320);
     });
   }
 
@@ -607,6 +687,8 @@
     S.shown = '';
     S.busy = false;
     S.paused = false;
+    S.lastBeepSec = -1;
+    ensureAudio(); // 在用户点击开始时创建/恢复 AudioContext，避免被浏览器自动播放策略拦截
     document.body.classList.remove('paused-study', 'urgent');
     try { S.st = cmd('pause', { value: false }); } catch (_) { /* ignore */ }
     renderStudy();
@@ -627,6 +709,7 @@
     }
     updateDynamic();
     if (!S.paused) {
+      ensureAudio();
       const input = $('#answer');
       if (input && !input.disabled) { try { input.focus({ preventScroll: true }); } catch (_) { input.focus(); } }
     }
@@ -738,6 +821,13 @@
     const sec = $('#timer-sec');
     const paused = !!S.paused;
     const urgent = !paused && remaining <= 4;
+    // 倒计时提示音：最后 10 秒内每跨过一个整秒响一次（同一轮不重复）；倒计时重新变长或暂停时复位。
+    const whole = Math.ceil(remaining);
+    if (paused || remaining > 10) { S.lastBeepSec = -1; }
+    else if (remaining > 0 && whole >= 1 && whole <= 10 && whole !== S.lastBeepSec) {
+      S.lastBeepSec = whole;
+      playCountdownTick(whole <= 4 ? 1 : 0);
+    }
     if (sec) { sec.textContent = remaining.toFixed(1); }
     const bar = $('#timer-bar');
     if (bar) {
@@ -857,7 +947,15 @@
     let r;
     try { r = cmd('tick', { delta: dt }); } catch (_) { return; }
     S.st = r;
-    if (r.result || r.finalFeedback) { stopTimer(); renderSummary(); return; }
+    if (r.result || r.finalFeedback) {
+      stopTimer();
+      const fin = r.result || r.finalFeedback;
+      if (fin && fin.outcome === 'defeat') playTimeUp();
+      renderSummary();
+      return;
+    }
+    // 敌袭倒计时归零：敌方出手了一次（botAttacks 增加）→ 低音提示，下一轮倒计时重新开始。
+    if (r.state && Number(r.state.botAttacks || 0) > Number(st.state.botAttacks || 0)) playTimeUp();
     const key = currentKey(r);
     if (key !== S.shown) {
       renderStudy();
