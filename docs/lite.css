@@ -112,6 +112,7 @@ body.urgent .timer #timer-sec{color:var(--accent)}
 .phonetic{color:var(--muted);font-size:15px;margin-top:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .phonetic .speak{border:1px solid var(--line);background:none;border-radius:8px;padding:1px 9px;font-size:12.5px;color:var(--muted)}
 .phonetic .speak:hover{color:var(--ink);border-color:#c9c4b5}
+.recall-phonetic{margin-top:12px}
 .meaning{margin-top:16px;font-size:21px;font-weight:600;line-height:1.5}
 .example{margin-top:14px;color:#3d403a;font-size:15px}
 .example p{margin:0}
@@ -147,6 +148,9 @@ body.urgent .timer #timer-sec{color:var(--accent)}
 .weak li:first-child{border-top:none}
 .weak li b{font-weight:600;font-family:var(--serif);font-size:17px}
 .weak li span{color:var(--muted);text-align:right}
+.weak .wk-l{display:flex;align-items:center;gap:10px;flex-wrap:wrap;text-align:left;min-width:0}
+.weak .speak{border:1px solid var(--line);background:none;border-radius:8px;padding:1px 9px;font-size:12px;color:var(--muted)}
+.weak .speak:hover{color:var(--ink);border-color:#c9c4b5}
 .sum-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .sum-actions .btn{flex:1;min-width:120px;text-align:center}
 
@@ -162,6 +166,8 @@ body.urgent .timer #timer-sec{color:var(--accent)}
 .mem-title{min-width:0}
 .mem-word{font-family:var(--serif);font-size:34px;font-weight:600;line-height:1.15;word-break:break-word}
 .mem-phon{color:var(--muted);font-size:14px;margin-top:3px;min-height:1em}
+.mem-phon .speak{border:1px solid var(--line);background:none;border-radius:8px;padding:1px 9px;font-size:12px;color:var(--muted);margin-left:8px}
+.mem-phon .speak:hover{color:var(--ink);border-color:#c9c4b5}
 .mem-when{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .mem-status{display:inline-block;font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;color:var(--muted);white-space:nowrap}
 .mem-status.is-due{color:var(--accent);border-color:#e9c3b8;background:var(--accent-soft)}
@@ -205,6 +211,11 @@ body.urgent .timer #timer-sec{color:var(--accent)}
 .pager{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px}
 .pager .pg{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .mem-actions{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+
+/* 读音提示：错误或“正在播放”短暂的浮层 */
+.speak-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:rgba(29,30,27,.92);color:#fbfaf6;font-size:13px;line-height:1.4;padding:8px 16px;border-radius:999px;z-index:99;max-width:88vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.speak-toast.bad{background:#c8452c;color:#fff}
+.speak-toast[hidden]{display:none}
 
 @media (max-width:520px){
   #app{padding:16px 14px 48px}

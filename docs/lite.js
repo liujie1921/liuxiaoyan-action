@@ -26,6 +26,7 @@
     draftUnit: null,    // 单元网格里点选、尚未应用的雅思单元（从 0 开始）
     sound: loadSoundCfg(), // 倒计时提示音配置：{ on, vol }，保存在本机
     lastBeepSec: -1,    // 上一次已响过的整秒（同一轮倒计时内不重复响）
+    spokenKey: '',      // 已自动朗读过的词步（index|wordId），同一步重渲染不重复读
   };
 
   function loadPlan() {
@@ -442,6 +443,7 @@
   }
   function bindNav() {
     app.querySelectorAll('[data-nav]').forEach(btn => btn.addEventListener('click', () => {
+      stopSpeak();
       if (btn.dataset.nav === 'memory') {
         try { refresh(); } catch (_) { /* ignore */ }
         S.msg = '';
@@ -539,7 +541,8 @@
         '<div class="card mem-detail">' +
           '<div class="mem-head">' +
             '<div class="mem-title"><div class="mem-word">' + esc(detail.word) + '</div>' +
-              '<div class="mem-phon">' + (detail.phonetic ? '/' + esc(detail.phonetic) + '/' : '') + '</div></div>' +
+              '<div class="mem-phon">' + (detail.phonetic ? '/' + esc(detail.phonetic) + '/' : '') +
+                '<button type="button" class="speak" id="mem-speak-btn">读一遍</button></div></div>' +
             '<div class="mem-when"><span class="mem-status' + stCls + '">' + esc(detail.status || '') + '</span>' +
               '<div class="mem-next">' + esc(nextText) + '</div>' +
               (detail.reviewIn ? '<div class="mem-in">' + esc(detail.reviewIn) + '</div>' : '') + '</div>' +
@@ -612,6 +615,10 @@
       '<div class="tip">独立回忆成功才会把下次复习往后排；看答案、照抄或答错会按记忆模型更早安排重学。</div>';
 
     bindNav();
+    if (detail) {
+      const memSpeak = $('#mem-speak-btn');
+      if (memSpeak) memSpeak.addEventListener('click', () => speakWord(detail.word, true));
+    }
     bindMemory({ page, pages, resumable });
   }
 
@@ -688,6 +695,8 @@
     S.busy = false;
     S.paused = false;
     S.lastBeepSec = -1;
+    S.spokenKey = '';
+    stopSpeak();
     ensureAudio(); // 在用户点击开始时创建/恢复 AudioContext，避免被浏览器自动播放策略拦截
     document.body.classList.remove('paused-study', 'urgent');
     try { S.st = cmd('pause', { value: false }); } catch (_) { /* ignore */ }
@@ -698,6 +707,7 @@
   /** 暂停 / 继续：交给原有 session 的 pause 命令冻结倒计时，屏幕加遮罩，防止暂停时偷看题目。 */
   function setPaused(on) {
     S.paused = !!on;
+    if (S.paused) stopSpeak();
     try { S.st = cmd('pause', { value: S.paused }); } catch (_) { /* ignore */ }
     S.lastTick = performance.now();
     const mask = $('#pause-mask');
@@ -745,6 +755,8 @@
       const revealed = st.hinted && st.prompt && /^[A-Za-z][A-Za-z' -]*$/.test(String(st.prompt));
       promptHtml =
         '<div class="prompt-zh">' + esc(w.meaning || st.prompt || '') + '</div>' +
+        '<div class="phonetic recall-phonetic">' + (w.phonetic ? '<span>' + esc(w.phonetic) + '</span>' : '') +
+          '<button type="button" class="speak" id="speak-btn">读一遍</button></div>' +
         '<div class="sub-tip">' + (mode === 'recall' ? '根据中文释义写出英文单词，按 Enter 提交。' : '把刚才看过的单词再拼写一遍，按 Enter 提交。') + '</div>' +
         (revealed ? '<div class="revealed">' + esc(st.prompt) + '</div><p class="hint-line">已公布答案，照抄一遍即可继续（本词记为有提示）。</p>' : '');
     }
@@ -806,9 +818,15 @@
     const reveal = $('#reveal-btn');
     if (reveal) reveal.addEventListener('click', () => doHint(true));
     const speak = $('#speak-btn');
-    if (speak) speak.addEventListener('click', () => speakWord(w.word));
+    if (speak) speak.addEventListener('click', () => speakWord(w.word, true));
 
     updateDynamic();
+    // 旧版默认会朗读单词：进入新的词步时自动读一遍；同一词步重渲染（答题反馈等）不重复读。
+    const spoken = (st.index || 0) + '|' + (w.id || w.word || '');
+    if (!S.paused && S.spokenKey !== spoken) {
+      S.spokenKey = spoken;
+      speakWord(w.word, false);
+    }
     if (!locked) { try { input.focus({ preventScroll: true }); } catch (_) { input.focus(); } }
   }
 
@@ -907,18 +925,104 @@
     }
   }
 
-  function speakWord(word) {
+  /* ---------- 单词读音 ----------
+   * 旧版 Godot 界面自带 speech/*.ogg 单词录音（window.WordSpeech，learning.js 提供），
+   * 轻量页之前只用浏览器 speechSynthesis，在缺少英文语音的手机/浏览器上点“读一遍”没有声音，
+   * 而且只有建立印象一步有按钮。现在：录音优先（离线）→ 在线真人音（本地没有录音的词）
+   * → 浏览器朗读兜底；每条提示、每步新词都会自动读，也可随时手动点“读一遍”。 */
+  let speakAudio = null;      // 在线发音的 Audio 实例（同一时刻只保留一个）
+  let speakSeq = 0;           // 每次调用 +1，异步回调据此判断是否已过期
+  let speakTimers = [];
+  let speakToastTimer = null;
+  function clearSpeakTimers() { speakTimers.forEach(clearTimeout); speakTimers = []; }
+  function speakState(msg, bad) {
+    let el = document.getElementById('speak-toast');
+    if (!el) {
+      if (!msg) return;
+      el = document.createElement('div');
+      el.id = 'speak-toast';
+      el.setAttribute('role', 'status');
+      document.body.appendChild(el);
+    }
+    el.textContent = msg || '';
+    el.className = 'speak-toast' + (bad ? ' bad' : '');
+    el.hidden = !msg;
+    clearTimeout(speakToastTimer);
+    if (msg) speakToastTimer = setTimeout(() => { const t = document.getElementById('speak-toast'); if (t) t.hidden = true; }, 2600);
+  }
+  function stopSpeak() {
+    speakSeq++;
+    clearSpeakTimers();
+    try { if (window.WordSpeech && typeof window.WordSpeech.stop === 'function') window.WordSpeech.stop(); } catch (_) { /* ignore */ }
+    try { if (speakAudio) { speakAudio.pause(); speakAudio = null; } } catch (_) { /* ignore */ }
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) { /* ignore */ }
+    speakState('', false);
+  }
+  function browserSpeak(word, onFail) {
+    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') return false;
     try {
-      if (!word || !window.speechSynthesis) return;
       const u = new SpeechSynthesisUtterance(word);
       u.lang = 'en-US'; u.rate = 0.9;
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const v = voices.find(x => /^en[-_](US|GB|AU|CA)/i.test(x.lang)) || voices.find(x => /^en/i.test(x.lang));
+      if (v) u.voice = v;
+      u.onerror = () => { onFail && onFail(); };
       window.speechSynthesis.cancel();
       window.speechSynthesis.speak(u);
-    } catch (_) { /* ignore */ }
+      return true;
+    } catch (_) { return false; }
+  }
+  function speakWord(word, manual) {
+    if (!word) return;
+    const seq = ++speakSeq;
+    clearSpeakTimers();
+    try { if (window.WordSpeech && typeof window.WordSpeech.stop === 'function') window.WordSpeech.stop(); } catch (_) { /* ignore */ }
+    try { if (speakAudio) { speakAudio.pause(); speakAudio = null; } } catch (_) { /* ignore */ }
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) { /* ignore */ }
+    speakState('', false);
+    const fail = msg => { if (seq !== speakSeq) return; speakState(manual ? msg : '', !!manual); };
+    const fallToTts = () => {
+      if (seq !== speakSeq) return;
+      if (speakAudio) { try { speakAudio.pause(); } catch (_) { /* ignore */ } speakAudio = null; }
+      if (!browserSpeak(word, () => fail('这个浏览器缺少英文语音，无法朗读。'))) fail('这个浏览器不支持朗读，请换 Chrome 或 Edge。');
+    };
+    // ① 本地录音：雅思真经约 81% 的词、四级/六级/考研 100% 的词有录音，断网也能读。
+    if (window.WordSpeech && typeof window.WordSpeech.speak === 'function') {
+      try {
+        window.WordSpeech.speak(word, 'lite');
+        const st = JSON.parse(window.WordSpeech.state() || '{}');
+        if (st.active) {
+          if (manual) speakState('正在播放…', false);
+          return;
+        }
+      } catch (_) { /* 继续尝试后面的方式 */ }
+    }
+    // ② 本地没有录音的词（雅思新词约 19%）：用在线真人发音；内网不通外网时自动转 ③。
+    if (navigator.onLine !== false) {
+      try {
+        const a = new Audio('https://dict.youdao.com/dictvoice?audio=' + encodeURIComponent(word) + '&type=2');
+        speakAudio = a;
+        a.volume = 0.9;
+        let fell = false;
+        const fallOnce = () => { if (fell || seq !== speakSeq) return; fell = true; fallToTts(); };
+        a.onerror = fallOnce;
+        const p = a.play();
+        if (p && typeof p.catch === 'function') p.catch(fallOnce);
+        speakTimers.push(setTimeout(() => {
+          if (seq !== speakSeq || fell) return;
+          if (!a.paused || a.readyState >= 3) return; // 已经在响或已缓冲好，不再打断
+          fallOnce();
+        }, 1800));
+        return;
+      } catch (_) { /* 回退浏览器朗读 */ }
+    }
+    fallToTts();
   }
 
   function leaveStudy() {
     stopTimer();
+    stopSpeak();
+    S.spokenKey = '';
     S.paused = false;
     document.body.classList.remove('urgent', 'paused-study');
     try { S.st = cmd('pause', { value: true }); } catch (_) { /* ignore */ }
@@ -968,6 +1072,7 @@
   /* ============================== 总结页 ============================== */
   function renderSummary() {
     stopTimer();
+    stopSpeak();
     document.body.classList.remove('urgent');
     S.view = 'summary';
     const st = S.st;
@@ -983,7 +1088,12 @@
     const dur = secs >= 60 ? Math.floor(secs / 60) + ' 分 ' + (secs % 60) + ' 秒' : secs + ' 秒';
     const defeat = r.outcome === 'defeat';
     const weakHtml = list.length
-      ? '<ul class="weak">' + list.map(x => '<li><b>' + esc(x.word || x.term || '') + '</b><span>' + esc(x.meaning || '') + '</span></li>').join('') + '</ul>'
+      ? '<ul class="weak">' + list.map(x => {
+          const ww = x.word || x.term || '';
+          return '<li><span class="wk-l"><b>' + esc(ww) + '</b>' +
+            '<button type="button" class="speak mini" data-speak="' + esc(ww) + '">读一遍</button></span>' +
+            '<span>' + esc(x.meaning || '') + '</span></li>';
+        }).join('') + '</ul>'
       : '<div class="detail" style="color:var(--muted);font-size:14.5px">这一轮没有薄弱词，很稳。</div>';
 
     const canCheckin = today.ready && !today.checked;
@@ -1007,6 +1117,7 @@
 
     const home = $('#home-btn');
     if (home) home.addEventListener('click', () => { S.msg = ''; try { refresh(); } catch (_) { /* ignore */ } renderHome(); });
+    app.querySelectorAll('[data-speak]').forEach(b => b.addEventListener('click', () => speakWord(b.dataset.speak, true)));
     const checkin = $('#checkin-btn');
     if (checkin) checkin.addEventListener('click', () => {
       try { S.st = cmd('check_in'); S.msg = '今日打卡完成。'; renderHome(); }
@@ -1019,6 +1130,6 @@
     });
   }
 
-  window.__lite = { S, cmd };
+  window.__lite = { S, cmd, speakWord };
   boot();
 })();
