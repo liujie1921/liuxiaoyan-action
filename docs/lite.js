@@ -548,7 +548,7 @@
   function topHtml(active) {
     const m = (S.st && S.st.memory) || {};
     const due = Number(m.due) || 0;
-    return '<div class="top"><h1>背单词</h1><div class="top-links">' + themeBtnHtml(false) + '<a href="full.html">旧版完整界面</a></div></div>' +
+    return '<div class="top"><h1>背单词</h1><div class="top-links">' + themeBtnHtml(false) + '<a href="plan.html">雅思备考计划</a><a href="full.html">旧版完整界面</a></div></div>' +
       '<div class="tabs" role="tablist">' +
         '<button type="button" role="tab" class="tab' + (active === 'home' ? ' active' : '') + '" data-nav="home" aria-selected="' + (active === 'home' ? 'true' : 'false') + '">今日学习</button>' +
         '<button type="button" role="tab" class="tab' + (active === 'memory' ? ' active' : '') + '" data-nav="memory" aria-selected="' + (active === 'memory' ? 'true' : 'false') + '">记忆曲线' + (due > 0 ? '<em>' + due + ' 到期</em>' : '') + '</button>' +

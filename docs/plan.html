@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>2027 雅思 6.5 备考计划｜250 天每日打卡表</title>
+<style>
+:root{
+  --bg:#f4f2ec; --surface:#ffffff; --surface-2:#faf9f5; --surface-3:#f1eee6;
+  --ink:#1d1c19; --ink-2:#57544d; --ink-3:#88847a;
+  --line:#e5e0d5; --line-2:#d8d2c4;
+  --accent:#0e7c72; --accent-2:#0a5f57; --accent-ink:#ffffff; --accent-soft:#e2f2ef; --accent-line:#b9ded8;
+  --good:#1c7a3e; --good-soft:#e5f3e9; --good-line:#b9dec5;
+  --warm:#a3580a; --warm-soft:#fdf1dd; --warm-line:#f0d3a2;
+  --red:#b3261e; --red-soft:#fbe9e7; --red-line:#f1bdb8;
+  --shadow:0 1px 2px rgba(40,35,20,.05), 0 10px 28px rgba(40,35,20,.05);
+  --radius:16px;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",Georgia,"Times New Roman",serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+html[data-theme="dark"]{
+  --bg:#131512; --surface:#1b1e1a; --surface-2:#20241f; --surface-3:#262b25;
+  --ink:#ebe8df; --ink-2:#b6b1a5; --ink-3:#847f74;
+  --line:#2e332c; --line-2:#3b4138;
+  --accent:#5ad1c4; --accent-2:#8ee6dc; --accent-ink:#052a26; --accent-soft:#12332f; --accent-line:#245752;
+  --good:#7bd694; --good-soft:#193222; --good-line:#2c573a;
+  --warm:#f0b463; --warm-soft:#3a2c15; --warm-line:#5e4722;
+  --red:#f29188; --red-soft:#3b1f1c; --red-line:#6a3430;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 30px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+/* ---------- header ---------- */
+.top{padding:30px 0 10px}
+.top-row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:6px}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(26px,4.2vw,40px);line-height:1.2;margin:0;letter-spacing:.01em}
+.sub{color:var(--ink-2);font-size:14px;margin:10px 0 0}
+.top-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:4px}
+.btn-ghost{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;color:var(--ink-2);white-space:nowrap;transition:border-color .15s, color .15s, background .15s}
+.btn-ghost:hover{border-color:var(--accent-line);color:var(--accent);text-decoration:none}
+.btn-ghost.solid{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+.btn-ghost.solid:hover{background:var(--accent-2);color:var(--accent-ink)}
+.top-nav{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:13px;color:var(--ink-3)}
+.top-nav a{color:var(--ink-3)}
+.top-nav a:hover{color:var(--accent)}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.cd{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.cd::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:var(--accent-soft);opacity:.55;pointer-events:none}
+.cd.exam2::after{background:var(--warm-soft)}
+.cd-k{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.08em;color:var(--ink-3);font-weight:600}
+.cd-k i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.cd.exam2 .cd-k i{background:var(--warm)}
+.cd-date{font-size:13px;color:var(--ink-2);margin-top:10px;font-variant-numeric:tabular-nums}
+.cd-num{display:flex;align-items:baseline;gap:8px;margin-top:2px}
+.cd-num b{font-family:var(--serif);font-size:44px;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.cd-num span{font-size:13px;color:var(--ink-2)}
+.cd-goal{font-size:13px;color:var(--ink-2);margin-top:4px;position:relative;z-index:1}
+.cd-goal b{color:var(--ink);font-size:15px}
+.cd-goal .muted{color:var(--ink-3);font-size:12px}
+.cd.done .cd-num b{font-size:30px}
+.cd-prog{margin-top:12px}
+.cd-prog .p-label{font-size:13px;color:var(--ink-2);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cd-prog .p-label b{color:var(--ink);font-variant-numeric:tabular-nums}
+.pbar{height:9px;border-radius:99px;background:var(--surface-3);overflow:hidden;display:flex;margin-top:8px}
+.pbar i{display:block;height:100%;width:0;transition:width .25s ease}
+.pbar i.done{background:var(--good)}
+.pbar i.fb{background:var(--warm)}
+.cd-stats{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);margin-top:9px}
+.cd-stats b{font-variant-numeric:tabular-nums}
+.cd-stats .s-done b{color:var(--good)}
+.cd-stats .s-fb b{color:var(--warm)}
+
+/* ---------- today ---------- */
+.today{background:var(--surface);border:1px solid var(--accent-line);border-radius:20px;padding:20px 22px 18px;margin-top:14px;box-shadow:var(--shadow);position:relative}
+.today-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.today-badge{background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;letter-spacing:.04em}
+.today-head h2{font-family:var(--serif);font-size:22px;margin:0;line-height:1.3}
+.today-phase{font-size:12px;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:3px 10px;font-weight:600}
+.today-sub{font-size:12.5px;color:var(--ink-3);margin:2px 0 8px}
+.today-foot{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.guard{font-size:12.5px;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;line-height:1.55;flex:1;min-width:240px}
+.guard b{color:var(--warm)}
+.today .st-group{margin-top:0}
+.today.is-preview{border-style:dashed;border-color:var(--line-2)}
+
+/* ---------- tasks inside card ---------- */
+.tasks{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.task{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.task .tag{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:22px;padding:0 7px;border-radius:6px;font-size:11.5px;font-weight:700;letter-spacing:.03em;margin-top:1px;white-space:nowrap}
+.tag-v{background:var(--accent-soft);color:var(--accent)}
+.tag-l{background:var(--surface-3);color:var(--ink-2)}
+.tag-s{background:var(--warm-soft);color:var(--warm)}
+.task .tt{flex:1;min-width:0;color:var(--ink);line-height:1.6;word-break:break-word}
+.task.t-speak .tt{color:var(--ink)}
+.day.is-rest .task .tt{color:var(--ink-3)}
+.lesson{display:inline-flex;align-items:baseline;gap:4px;padding:1px 8px 1px 9px;margin:0 1px;border-radius:999px;background:var(--accent-soft);color:var(--accent);border:1px solid transparent;font-weight:600;font-size:13px;line-height:1.55;white-space:nowrap;transition:border-color .15s, background .15s}
+.lesson:hover{text-decoration:none;border-color:var(--accent);background:var(--surface)}
+.lesson .dur{font-size:11px;font-weight:500;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.lesson::before{content:"▶";font-size:9px;position:relative;top:-1px;opacity:.8}
+
+/* ---------- status buttons ---------- */
+.st-group{display:inline-flex;gap:6px;flex-wrap:wrap}
+.st-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:34px;padding:5px 12px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);font-size:12.5px;line-height:1.2;white-space:nowrap;transition:all .15s;user-select:none}
+.st-btn:hover{border-color:var(--ink-3);color:var(--ink)}
+.st-btn[data-status="done"]::before{content:"✓"}
+.st-btn[data-status="fallback"]::before{content:"◐"}
+.st-btn[data-status="undone"]::before{content:"✕"}
+.st-btn.active[data-status="done"]{background:var(--good);border-color:var(--good);color:#fff;font-weight:700}
+.st-btn.active[data-status="fallback"]{background:var(--warm);border-color:var(--warm);color:#fff;font-weight:700}
+.st-btn.active[data-status="undone"]{background:var(--surface-3);border-color:var(--ink-3);color:var(--ink);font-weight:700}
+html[data-theme="dark"] .st-btn.active[data-status="done"],
+html[data-theme="dark"] .st-btn.active[data-status="fallback"]{color:#10130f}
+.st-btn[data-status="undone"]{border-style:dashed}
+
+/* ---------- rules / panels ---------- */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-top:14px;box-shadow:var(--shadow);overflow:hidden}
+.panel>summary{list-style:none;cursor:pointer;padding:15px 20px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-weight:700;font-size:15px;user-select:none}
+.panel>summary::-webkit-details-marker{display:none}
+.panel>summary::before{content:"+";display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:var(--surface-3);color:var(--ink-2);font-size:14px;font-weight:600;flex:0 0 auto;position:relative;top:1px}
+.panel[open]>summary::before{content:"−"}
+.panel>summary em{font-style:normal;font-weight:400;font-size:12.5px;color:var(--ink-3)}
+.panel-body{padding:0 20px 20px}
+.panel-body>*:first-child{margin-top:0}
+.panel-body>*:last-child{margin-bottom:0}
+.rules-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rule{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.rule .rh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.rule .rh b{font-size:14px}
+.rule .rh span{font-size:12px;color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
+.rule p{margin:0;font-size:13px;color:var(--ink-2);line-height:1.65}
+.note{font-size:13px;color:var(--ink-2);line-height:1.7;margin:12px 0 0}
+
+/* ---------- filter bar ---------- */
+.filterbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb, var(--bg) 88%, transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-top:22px;padding:10px 0}
+.filterbar .wrap{display:flex;flex-direction:column;gap:8px}
+.f-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.f-label{font-size:12px;color:var(--ink-3);white-space:nowrap;margin-right:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
+.chip{display:inline-flex;align-items:baseline;gap:5px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font-size:13px;line-height:1.35;white-space:nowrap;transition:all .15s}
+.chip small{font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.chip:hover{border-color:var(--accent-line);color:var(--accent)}
+.chip.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.chip.active small{color:inherit;opacity:.8}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:2px}
+.seg button{border:0;background:transparent;padding:4px 12px;border-radius:999px;font-size:12.5px;color:var(--ink-2);line-height:1.4;white-space:nowrap}
+.seg button.active{background:var(--ink);color:var(--surface);font-weight:600}
+.mini-btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:4px 10px;font-size:12px;color:var(--ink-2);line-height:1.4;white-space:nowrap}
+.mini-btn:hover{border-color:var(--accent-line);color:var(--accent)}
+.mini-btn.danger:hover{border-color:var(--red-line);color:var(--red)}
+.f-spacer{flex:1}
+.saved-note{font-size:11.5px;color:var(--ink-3)}
+
+/* ---------- timeline ---------- */
+main{padding-bottom:40px}
+.timeline{margin-top:18px}
+.month{margin-top:18px}
+.month:first-child{margin-top:0}
+.month-title{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:0 2px;font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:.01em;scroll-margin-top:110px}
+.month-title .ms{font-family:var(--sans);font-size:12.5px;font-weight:500;color:var(--accent);background:var(--accent-soft);padding:2px 10px;border-radius:999px}
+.month-title .mc{font-family:var(--sans);font-size:12px;font-weight:500;color:var(--ink-3);margin-left:auto;font-variant-numeric:tabular-nums}
+.days{display:flex;flex-direction:column;gap:8px}
+.day{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:16px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;scroll-margin-top:122px;transition:border-color .15s, background .15s, box-shadow .15s}
+.day:hover{border-color:var(--line-2)}
+.day-side{padding-top:1px}
+.day-md{font-family:var(--serif);font-size:22px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.day-wd{font-size:12px;color:var(--ink-2);margin-top:3px}
+.day-no{font-size:11px;color:var(--ink-3);margin-top:2px;font-variant-numeric:tabular-nums}
+.day-main{min-width:0}
+.day-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.mins{font-size:11.5px;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.badge-inline{font-size:11px;font-weight:700;border-radius:999px;padding:1px 9px;white-space:nowrap}
+.badge-today{background:var(--accent);color:var(--accent-ink)}
+.badge-exam{background:var(--red-soft);color:var(--red)}
+.badge-rest{background:var(--surface-3);color:var(--ink-3)}
+.day-act{align-self:center}
+.day .st-btn{min-height:32px;padding:4px 10px;font-size:12px}
+.day.is-today{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.day.is-today .day-md{color:var(--accent)}
+.day.st-done{border-left:4px solid var(--good);padding-left:13px}
+.day.st-fallback{border-left:4px solid var(--warm);padding-left:13px}
+.day.st-done .day-md{color:var(--good)}
+.day.st-fallback .day-md{color:var(--warm)}
+.day.is-exam{background:var(--surface-2);border-style:dashed}
+.day.is-rest{background:transparent;box-shadow:none}
+.day.is-exam .task{color:var(--ink-2)}
+.day.hidden,.month.hidden{display:none}
+.empty{text-align:center;color:var(--ink-3);font-size:14px;padding:40px 10px;border:1px dashed var(--line-2);border-radius:14px;margin-top:8px;background:var(--surface-2)}
+
+/* ---------- reference ---------- */
+.ref{display:flex;flex-direction:column;gap:10px}
+.ref p{margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.75}
+.phases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ph{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.ph .ph-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.ph .ph-time{font-size:13px;font-weight:700;color:var(--ink)}
+.ph .ph-goal{font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:999px}
+.ph dl{margin:0;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 8px;font-size:12.5px;line-height:1.6}
+.ph dt{color:var(--ink-3)}
+.ph dd{margin:0;color:var(--ink-2)}
+.ref-list{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.ref-list li{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13.5px;color:var(--ink-2);line-height:1.7}
+.ref-list li b{color:var(--ink)}
+.ref-list li .lead{display:inline-block;font-weight:700;color:var(--ink);margin-right:6px}
+.prompt-box{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
+.prompt-box .pb-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.prompt-box .pb-h b{font-size:13px}
+.prompt-box p{margin:0;font-size:13px;color:var(--ink-2);line-height:1.7}
+.res-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.res{display:block;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;transition:border-color .15s, transform .15s}
+.res:hover{text-decoration:none;border-color:var(--accent-line);transform:translateY(-1px)}
+.res .res-t{font-size:13.5px;font-weight:700;color:var(--ink);display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.res .res-t .arrow{color:var(--accent);font-size:12px}
+.res .res-d{font-size:12.5px;color:var(--ink-2);line-height:1.6;margin-top:3px}
+.res .res-h{font-size:11.5px;color:var(--ink-3);margin-top:5px;font-family:var(--mono)}
+
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--ink-3);font-size:12.5px;line-height:1.8}
+footer .ft-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{color:var(--ink-2)}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--surface);font-size:13px;padding:9px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;z-index:99;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  .hero{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cd.prog{grid-column:1 / -1}
+  .day{grid-template-columns:74px minmax(0,1fr);gap:12px}
+  .day-act{grid-column:1 / -1;display:flex;justify-content:flex-start}
+  .day .st-group{flex-wrap:nowrap}
+  .day .st-btn{flex:1 1 auto;min-width:78px;min-height:36px}
+}
+@media (max-width:640px){
+  .wrap{padding:0 14px}
+  .top{padding-top:20px}
+  .hero{gap:10px}
+  .cd{padding:14px}
+  .cd-num b{font-size:36px}
+  .today{padding:16px 14px}
+  .today-head h2{font-size:19px}
+  .rules-grid,.phases,.res-grid{grid-template-columns:1fr}
+  .day{padding:12px 12px 12px 13px;grid-template-columns:62px minmax(0,1fr)}
+  .day.st-done,.day.st-fallback{padding-left:10px}
+  .day-md{font-size:19px}
+  .day .st-btn{font-size:12px;min-height:38px;padding:5px 8px}
+  .task{font-size:13.5px;gap:8px}
+  .task .tag{min-width:30px;height:20px;font-size:11px}
+  .lesson{font-size:12.5px;padding:1px 7px}
+  .f-label{display:none}
+  .month-title{font-size:19px}
+  .panel>summary{padding:13px 14px}
+  .panel-body{padding:0 14px 16px}
+  .filterbar{position:static;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:0;padding:8px 0 0;margin-top:12px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .f-row.actions{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;scrollbar-width:none}
+  .f-row.actions::-webkit-scrollbar{display:none}
+  .f-row.actions .f-label{display:inline}
+  .f-row.actions .saved-note{display:none}
+  .seg,.mini-btn{flex:0 0 auto}
+  .f-row.actions{justify-content:flex-start}
+}
+@media print{
+  .filterbar,.top-tools,.st-group,.mini-btn{display:none!important}
+  body{background:#fff}
+  .day{break-inside:avoid;box-shadow:none}
+  .panel{box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap top">
+  <div class="top-row">
+    <div class="brand">
+      <div class="eyebrow">IELTS Academic · 250 天 · 2027</div>
+      <h1>2027 雅思 6.5 备考计划</h1>
+      <p class="sub">2026 年 12 月 25 日 → 2027 年 8 月 31 日 · 4 月首考目标 6.0，8 月二考目标 6.5 · 每天一点，和科研、申博并行</p>
+      <div class="top-nav">
+        <a href="#timeline">每日打卡</a>
+        <a href="#phase-panel">阶段路线</a>
+        <a href="#speak-panel">口语强化</a>
+        <a href="#review-panel">每周复盘</a>
+        <a href="#res-panel">学习资源</a>
+        <a href="index.html">← 背单词</a>
+      </div>
+    </div>
+    <div class="top-tools">
+      <button type="button" class="btn-ghost" id="theme-btn" data-act="theme" title="切换浅色 / 深色">☾ 深色</button>
+      <button type="button" class="btn-ghost solid" data-act="today">回到今天</button>
+    </div>
+  </div>
+
+  <section class="hero" aria-label="倒计时与进度">
+    <div class="cd exam1" id="cd-exam1">
+      <div class="cd-k"><i></i>首考 · 目标 6.0</div>
+      <div class="cd-date">2027-04-17 · 周六</div>
+      <div class="cd-num"><b id="cd1-num">—</b><span id="cd1-unit">天后</span></div>
+      <div class="cd-goal">参考分项 <b>L6.5 · R6.5 · W5.5 · S5.5</b> <span class="muted">· 暂定未报名</span></div>
+    </div>
+    <div class="cd exam2" id="cd-exam2">
+      <div class="cd-k"><i></i>二考 · 目标 6.5</div>
+      <div class="cd-date">2027-08-21 · 周六</div>
+      <div class="cd-num"><b id="cd2-num">—</b><span id="cd2-unit">天后</span></div>
+      <div class="cd-goal">参考分项 <b>L7 · R7 · W6 · S6</b> <span class="muted">· 暂定未报名</span></div>
+    </div>
+    <div class="cd prog" id="cd-prog">
+      <div class="cd-k"><i></i>计划进度</div>
+      <div class="cd-prog">
+        <div class="p-label"><span id="prog-day">第 — / 250 天</span><b id="prog-rate">已打卡 0%</b></div>
+        <div class="pbar" aria-hidden="true"><i class="done" id="pb-done"></i><i class="fb" id="pb-fb"></i></div>
+        <div class="cd-stats">
+          <span class="s-done">完成 <b id="stat-done">0</b></span>
+          <span class="s-fb">保底 <b id="stat-fb">0</b></span>
+          <span>未完成 <b id="stat-todo">250</b></span>
+          <span>连续打卡 <b id="stat-streak">0</b> 天</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="today" id="today-card" aria-label="今天"></section>
+
+  <details class="panel" id="rules-panel">
+    <summary>每天怎么学 <em>平日 50–55 分钟 · 忙日保底 20–25 分钟 · 周日可完全休息</em></summary>
+    <div class="panel-body">
+      <div class="rules-grid">
+        <div class="rule"><div class="rh"><b>平日 · 周一至周五</b><span>50–55 分钟</span></div><p>词汇视频＋回忆 20–25 分钟；听读写任选当天专项 15–20 分钟；口语 10 分钟。二轮后词汇 15 分钟、专项 25 分钟、口语 15 分钟。</p></div>
+        <div class="rule"><div class="rh"><b>周六</b><span>80–85 分钟</span></div><p>限时专项、错因分析、完整口语模拟 15 分钟。考前少数周六预留 165 分钟完整模考。</p></div>
+        <div class="rule"><div class="rh"><b>周日 · 弹性</b><span>15 分钟</span></div><p>10 分钟复习＋5 分钟自由说；科研或组会忙可完全休息，不积压。</p></div>
+        <div class="rule"><div class="rh"><b>特别忙的一天 · 保底</b><span>20–25 分钟</span></div><p>10 分钟词汇复习（或新课前半段）＋5 分钟听力错句＋5–10 分钟口语；剩余任务周末补一个，别堆到第二天。</p></div>
+      </div>
+      <p class="note">普通一周约 5.7–6.3 小时，不需要连续占用一小时：早饭或通勤 20–25 分钟词汇；午休 15–20 分钟专项；睡前 10 分钟口语录音。科研有截止日期时优先执行保底版，周日留白。模考日是例外，若确实没有整块时间，可拆成两天但注明非完整模考。</p>
+      <p class="note">打卡方式：每天点 <b>完成</b>、<b>保底</b> 或 <b>未完成</b>；记录自动存在本机浏览器里，可随时「导出备份」。</p>
+    </div>
+  </details>
+</div>
+
+<div class="filterbar" id="filterbar">
+  <div class="wrap">
+    <div class="f-row">
+      <span class="f-label">月份</span>
+      <div class="chips" id="month-chips"></div>
+    </div>
+    <div class="f-row actions">
+      <span class="f-label">状态</span>
+      <div class="seg" id="status-seg" role="group" aria-label="按状态筛选">
+        <button type="button" data-act="filter-status" data-filter="all" class="active">全部</button>
+        <button type="button" data-act="filter-status" data-filter="none">未完成</button>
+        <button type="button" data-act="filter-status" data-filter="done">完成</button>
+        <button type="button" data-act="filter-status" data-filter="fallback">保底</button>
+      </div>
+      <span class="f-spacer"></span>
+      <span class="saved-note" id="saved-note">本机自动保存</span>
+      <button type="button" class="mini-btn" data-act="export">导出备份</button>
+      <button type="button" class="mini-btn" data-act="import">导入</button>
+      <button type="button" class="mini-btn danger" data-act="reset">清空</button>
+      <input type="file" id="import-file" accept="application/json,.json" hidden>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <section class="timeline" id="timeline" aria-label="每日计划"></section>
+  <div class="empty" id="empty" hidden>这个筛选下没有任务，换一个筛选看看。</div>
+
+  <section id="ref">
+    <details class="panel" id="phase-panel">
+      <summary>阶段路线与分数策略 <em>12 月底 → 8 月 · 两阶段目标</em></summary>
+      <div class="panel-body ref">
+        <div class="phases">
+          <div class="ph"><div class="ph-h"><span class="ph-time">12/25 – 1/31</span><span class="ph-goal">熟悉全部题型</span></div><dl><dt>单词</dt><dd>第 1–26 节</dd><dt>重点</dt><dd>听力 Part 1/2、阅读找定位、写作主体段、口语 Part 1</dd><dt>验收</dt><dd>熟悉全部题型，保留初测记录</dd></dl></div>
+          <div class="ph"><div class="ph-h"><span class="ph-time">2 月</span><span class="ph-goal">听读靠近 6 分</span></div><dl><dt>单词</dt><dd>第 27–46 节</dd><dt>重点</dt><dd>听力多选/填空，阅读判断与匹配，写作 Task 1/2，口语 Part 2</dd><dt>验收</dt><dd>听读尽量向 6 分靠近，口语连续说 1–2 分钟</dd></dl></div>
+          <div class="ph"><div class="ph-h"><span class="ph-time">3/1 – 4/2</span><span class="ph-goal">首次全科模拟 · 5.5–6.0</span></div><dl><dt>单词</dt><dd>第 47–71 节</dd><dt>重点</dt><dd>听读限时，写作完整篇，口语 Part 2/3</dd><dt>验收</dt><dd>首次全科模拟；向总分 5.5–6.0 推进</dd></dl></div>
+          <div class="ph"><div class="ph-h"><span class="ph-time">4/3 – 4/17</span><span class="ph-goal">首考 6.0</span></div><dl><dt>单词</dt><dd>不赶新课，回忆第 71 节</dd><dt>重点</dt><dd>模考、纠错、考前减量</dd><dt>验收</dt><dd>首考 6.0；参考 L6.5 / R6.5 / W5.5 / S5.5</dd></dl></div>
+          <div class="ph"><div class="ph-h"><span class="ph-time">4/19 – 5/27</span><span class="ph-goal">第一遍完成</span></div><dl><dt>单词</dt><dd>第 72–100 节，第一遍完成</dd><dt>重点</dt><dd>根据正式出分找最薄弱项</dd><dt>验收</dt><dd>重点增加写作和口语反馈</dd></dl></div>
+          <div class="ph"><div class="ph-h"><span class="ph-time">5/31 – 7/15</span><span class="ph-goal">L/R 6.5–7 · W/S 6</span></div><dl><dt>单词</dt><dd>100 节第二遍主动回忆</dd><dt>重点</dt><dd>提高听读准确与速度，输出改错</dd><dt>验收</dt><dd>逐步达到 L/R 6.5–7、W/S 6</dd></dl></div>
+          <div class="ph"><div class="ph-h"><span class="ph-time">7/16 – 8/21</span><span class="ph-goal">二考 6.5</span></div><dl><dt>单词</dt><dd>错词和错题，停止大量新学</dd><dt>重点</dt><dd>全科限时、口语模考、写作反复改</dd><dt>验收</dt><dd>二考 6.5；参考 L7 / R7 / W6 / S6</dd></dl></div>
+          <div class="ph"><div class="ph-h"><span class="ph-time">8/22 – 8/31</span><span class="ph-goal">自主复习 · 等出分</span></div><dl><dt>单词</dt><dd>自主复习</dd><dt>重点</dt><dd>等出分、总结，达到目标可结束</dd><dt>验收</dt><dd>核对目标院校是否规定单项最低分</dd></dl></div>
+        </div>
+        <p><b>分数策略：</b>四科等权取平均并按 IELTS 规则取整。四级通过不代表雅思某个分数。官方给出的听力和 Academic 阅读约 23/40 对应 6、30/40 对应 7（不同试卷会变化）；写作口语应依据官方标准获得反馈，而非靠自我感觉。若目标学校有小分要求，以官方招生要求为准。</p>
+        <p>以上为阶段自测目标，不是保证分数；4 月真实出分后，按最弱项调整后面的投入。</p>
+      </div>
+    </details>
+
+    <details class="panel" id="speak-panel">
+      <summary>口语特别强化 <em>口语最弱：每天都开口，录音 5–15 分钟</em></summary>
+      <div class="panel-body ref">
+        <ul class="ref-list">
+          <li><span class="lead">1 月 · 从敢说开始</span>每天 3 个 Part 1 问题，答 2–3 句；不要先写中文稿。先录一次，找停顿或语法错误，再重录。</li>
+          <li><span class="lead">2–3 月 · Part 2</span>隔天 Part 2 和 Part 1；1 分钟准备只写关键词，逐渐说满 2 分钟。围绕日常、学习、工作、经历，不背整篇模板。</li>
+          <li><span class="lead">4 月 · Part 1–3 全流程</span>每周 1 次完整模拟；Part 3 练观点、理由、具体例子。首考后依真实分项调整。</li>
+          <li><span class="lead">5–8 月 · 稳定输出</span>工作日 10–15 分钟，周六 15 分钟全流程；每周至少 1 次有效反馈（老师、语伴或 ChatGPT 语音练习；AI 预估非官方分数）。每次只改最多 3 个主要问题，再回答一遍。</li>
+          <li><span class="lead">科研顺带练</span>每周选一次「我做的研究是什么、为什么重要、我遇到什么困难」，用普通英语说 60–90 秒。把熟悉科研主题转成自然表达，但考试还要练教育、生活等陌生主题。</li>
+        </ul>
+        <div class="prompt-box">
+          <div class="pb-h"><b>每日口语模拟提示词</b><button type="button" class="mini-btn" data-act="copy-prompt" id="copy-prompt-btn">复制提示词（含今日主题）</button></div>
+          <p id="prompt-text">请担任雅思学术类口语练习考官，按照今日表格的 Part 和主题逐题问我，等我回答完再继续；最后按流利连贯、词汇、语法、发音四项给具体建议，挑出最重要的三处并让我重新作答。不要把你的预估分数当作正式成绩。</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="panel" id="review-panel">
+      <summary>每周日复盘 <em>5 分钟，不额外加任务</em></summary>
+      <div class="panel-body ref">
+        <ul class="ref-list">
+          <li><span class="lead">词汇</span>新学课数；隔周遮住英文能回忆重点词组的比例。</li>
+          <li><span class="lead">听力</span>记录正确题数、错题类型；仅完整未见 40 题估分。</li>
+          <li><span class="lead">阅读</span>同上，并记录每篇耗时。</li>
+          <li><span class="lead">写作</span>本周至少一次完整或分段写作、一次修改；尽量每周得到一次反馈。</li>
+          <li><span class="lead">口语</span>录音至少 5 天；能否自然回答有细节，是否可持续 2 分钟；每周至少一次反馈。</li>
+          <li><span class="lead">调整</span>两周持续未达成就主动减少新课而不砍口语。4 月真实出分后，最弱项增加每周 30–45 分钟，优先从较强项调剂。若 1 月底听读完整模考仍低于 5，4 月目标要调整投入或考试时间。</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="panel" id="res-panel">
+      <summary>学习资源 <em>每天任务里的链接都在这里可以直达</em></summary>
+      <div class="panel-body ref">
+        <p>你指定的 100 节词汇课原播放列表「英语能力突破 · 100个句子记完7000个雅思单词」，每节约 8–19 分钟；每天表格里的「第 N 节」都直接链到那一节视频。每课理解例句、挑 10–15 个之前不熟悉的词组做主动回忆，第二天复习、周末回测；不追求每节 70 词全会拼写——7000 是课程覆盖口径，不等于学完就掌握 7000 词。</p>
+        <div class="res-grid">
+          <a class="res" href="https://www.youtube.com/playlist?list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN" target="_blank" rel="noopener"><div class="res-t">词汇视频原播放列表 <span class="arrow">↗</span></div><div class="res-d">英语能力突破 · 100 个句子记完 7000 个雅思单词 · 共 100 节</div><div class="res-h">youtube.com</div></a>
+          <a class="res" href="https://ielts.idp.com/prepare/free-practice-tests" target="_blank" rel="noopener"><div class="res-t">官方免费练习题（听说读写） <span class="arrow">↗</span></div><div class="res-d">IDP 官方免费 IELTS 练习题：听力、阅读、写作、口语样题；可配合周六限时测验与错因分析</div><div class="res-h">ielts.idp.com</div></a>
+          <a class="res" href="https://ielts.org/take-a-test/preparation-resources/writing-test-resources" target="_blank" rel="noopener"><div class="res-t">官方写作资源 Writing test resources <span class="arrow">↗</span></div><div class="res-d">IELTS 官方 Task 1 / Task 2 范文与评分说明：Task 1 至少 150 词 / 20 分钟，Task 2 至少 250 词 / 40 分钟</div><div class="res-h">ielts.org</div></a>
+          <a class="res" href="https://ielts.org/take-a-test/preparation-resources/sample-test-questions" target="_blank" rel="noopener"><div class="res-t">官方样题 Sample test questions <span class="arrow">↗</span></div><div class="res-d">IELTS 官方各科样题，用于核对题型和自测</div><div class="res-h">ielts.org</div></a>
+          <a class="res" href="https://ielts.org/take-a-test/preparation-resources/ielts-trial-test" target="_blank" rel="noopener"><div class="res-t">官方 IELTS Trial Test <span class="arrow">↗</span></div><div class="res-d">官方熟悉考试流程的练习；模考日尽量用未做过的题，做过的题只用于复盘</div><div class="res-h">ielts.org</div></a>
+          <a class="res" href="https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail" target="_blank" rel="noopener"><div class="res-t">雅思评分标准（官方） <span class="arrow">↗</span></div><div class="res-d">写作口语四项评分标准、听力阅读分数换算与总分取整规则</div><div class="res-h">ielts.org</div></a>
+          <a class="res" href="https://ielts.org/take-a-test/test-types/ielts-academic-test" target="_blank" rel="noopener"><div class="res-t">IELTS Academic 学术类考试说明 <span class="arrow">↗</span></div><div class="res-d">官方 Academic 题型、时长与评分概览</div><div class="res-h">ielts.org</div></a>
+        </div>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap ft-row">
+    <div>
+      <div>2027 雅思 6.5 备考计划 · 250 天每日打卡表</div>
+      <div>暂按 2027-04-17 首考、2027-08-21 二考排期，<b>尚未报名</b>；确认考位后前后平移冲刺安排。打卡记录只保存在当前浏览器，可用「导出备份」带走。</div>
+    </div>
+    <div>
+      <a href="index.html">← 返回背单词</a>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  var DATA = {"videos":[{"n":1,"id":"lob44iOFNYE","title":"100个句子记完7000个雅思单词-第1节","dur":"18:08","url":"https://www.youtube.com/watch?v=lob44iOFNYE&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":2,"id":"T97EKSBr8Ms","title":"100个句子记完7000个雅思单词-第2节","dur":"11:38","url":"https://www.youtube.com/watch?v=T97EKSBr8Ms&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":3,"id":"KqCpoJti_SE","title":"100个句子记完7000个雅思单词-第3节","dur":"14:08","url":"https://www.youtube.com/watch?v=KqCpoJti_SE&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":4,"id":"hcYoD9b6jkM","title":"100个句子记完7000个雅思单词-第4节","dur":"12:17","url":"https://www.youtube.com/watch?v=hcYoD9b6jkM&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":5,"id":"uds2_iix-5o","title":"100个句子记完7000个雅思单词-第5节","dur":"12:55","url":"https://www.youtube.com/watch?v=uds2_iix-5o&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":6,"id":"Est24ycbKOY","title":"100个句子记完7000个雅思单词-第6节","dur":"14:59","url":"https://www.youtube.com/watch?v=Est24ycbKOY&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":7,"id":"1aWVQ-aKIHQ","title":"100个句子记完7000个雅思单词-第7节","dur":"17:02","url":"https://www.youtube.com/watch?v=1aWVQ-aKIHQ&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":8,"id":"ozpakchUYbA","title":"100个句子记完7000个雅思单词-第8节","dur":"13:01","url":"https://www.youtube.com/watch?v=ozpakchUYbA&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":9,"id":"lAL7bbxhx-c","title":"100个句子记完7000个雅思单词-第9节","dur":"10:30","url":"https://www.youtube.com/watch?v=lAL7bbxhx-c&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":10,"id":"q0lqV04KR3U","title":"100个句子记完7000个雅思单词第10节","dur":"9:23","url":"https://www.youtube.com/watch?v=q0lqV04KR3U&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":11,"id":"p4rHyLfNAQw","title":"100个句子记完7000个雅思单词第11节","dur":"16:55","url":"https://www.youtube.com/watch?v=p4rHyLfNAQw&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":12,"id":"eGhP4UsEomQ","title":"100个句子记完7000个雅思单词第12节","dur":"10:47","url":"https://www.youtube.com/watch?v=eGhP4UsEomQ&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":13,"id":"fMO5TuD2FPQ","title":"100个句子记完7000个雅思单词第13节","dur":"19:39","url":"https://www.youtube.com/watch?v=fMO5TuD2FPQ&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":14,"id":"0XpKHGrr5t8","title":"100个句子记完7000个雅思单词第14节","dur":"17:43","url":"https://www.youtube.com/watch?v=0XpKHGrr5t8&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":15,"id":"u_plXk7Jz3o","title":"100个句子记完7000个雅思单词第15节","dur":"15:11","url":"https://www.youtube.com/watch?v=u_plXk7Jz3o&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":16,"id":"kdr9X1J2xOY","title":"100个句子记完7000个雅思单词第16节","dur":"16:37","url":"https://www.youtube.com/watch?v=kdr9X1J2xOY&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":17,"id":"JmsRFF_0gEs","title":"100个句子记完7000个雅思单词第17节","dur":"10:18","url":"https://www.youtube.com/watch?v=JmsRFF_0gEs&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":18,"id":"gpfUYiRU3AE","title":"100个句子记完7000个雅思单词第18节","dur":"13:19","url":"https://www.youtube.com/watch?v=gpfUYiRU3AE&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":19,"id":"9TLYsAn1_xs","title":"100个句子记完7000个雅思单词第19节","dur":"19:10","url":"https://www.youtube.com/watch?v=9TLYsAn1_xs&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":20,"id":"5-Bj2MI_cM4","title":"100个句子记完7000个雅思单词第20节","dur":"10:52","url":"https://www.youtube.com/watch?v=5-Bj2MI_cM4&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":21,"id":"vZROiV9MyKI","title":"100个句子记完7000个雅思单词第21节","dur":"12:47","url":"https://www.youtube.com/watch?v=vZROiV9MyKI&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":22,"id":"unusqE3AF14","title":"100个句子记完7000个雅思单词第22节","dur":"19:13","url":"https://www.youtube.com/watch?v=unusqE3AF14&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":23,"id":"4OVYZgu5CEA","title":"100个句子记完7000个雅思单词第23节","dur":"13:42","url":"https://www.youtube.com/watch?v=4OVYZgu5CEA&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":24,"id":"uYgVlYK5D18","title":"100个句子记完7000个雅思单词第24节","dur":"8:38","url":"https://www.youtube.com/watch?v=uYgVlYK5D18&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":25,"id":"VLL4jT2figM","title":"100个句子记完7000个雅思单词第25节","dur":"14:17","url":"https://www.youtube.com/watch?v=VLL4jT2figM&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":26,"id":"JIBT9tBulYM","title":"100个句子记完7000个雅思单词第26节","dur":"12:23","url":"https://www.youtube.com/watch?v=JIBT9tBulYM&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":27,"id":"EPQbXCSEmNM","title":"100个句子记完7000个雅思单词第27节","dur":"10:11","url":"https://www.youtube.com/watch?v=EPQbXCSEmNM&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":28,"id":"gTHLluJfwJc","title":"100个句子记完7000个雅思单词第28节","dur":"10:59","url":"https://www.youtube.com/watch?v=gTHLluJfwJc&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":29,"id":"_1Y-YtV8Pvw","title":"100个句子记完7000个雅思单词第29节","dur":"8:50","url":"https://www.youtube.com/watch?v=_1Y-YtV8Pvw&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":30,"id":"yE6ZrwkyaDE","title":"100个句子记完7000个雅思单词第30节","dur":"12:29","url":"https://www.youtube.com/watch?v=yE6ZrwkyaDE&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":31,"id":"hAzL-MUmfTc","title":"100个句子记完7000个雅思单词第31节","dur":"15:03","url":"https://www.youtube.com/watch?v=hAzL-MUmfTc&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":32,"id":"h4K8YPV6Kuo","title":"100个句子记完7000个雅思单词第32节","dur":"9:27","url":"https://www.youtube.com/watch?v=h4K8YPV6Kuo&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":33,"id":"SG03Hy1z2d8","title":"100个句子记完7000个雅思单词第33节","dur":"10:35","url":"https://www.youtube.com/watch?v=SG03Hy1z2d8&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":34,"id":"6C6S_V98cYw","title":"100个句子记完7000个雅思单词第34节","dur":"10:55","url":"https://www.youtube.com/watch?v=6C6S_V98cYw&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":35,"id":"4cgsjHZuvDk","title":"100个句子记完7000个雅思单词第35节","dur":"15:09","url":"https://www.youtube.com/watch?v=4cgsjHZuvDk&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":36,"id":"JYQbfuDl1ps","title":"100个句子记完7000个雅思单词第36节","dur":"17:47","url":"https://www.youtube.com/watch?v=JYQbfuDl1ps&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":37,"id":"HokVYUNet_Q","title":"100个句子记完7000个雅思单词第37节","dur":"10:38","url":"https://www.youtube.com/watch?v=HokVYUNet_Q&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":38,"id":"rlgRfv-3QPk","title":"100个句子记完7000个雅思单词第38节","dur":"9:46","url":"https://www.youtube.com/watch?v=rlgRfv-3QPk&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":39,"id":"gDt2ngL8b-Q","title":"100个句子记完7000个雅思单词第39节","dur":"11:06","url":"https://www.youtube.com/watch?v=gDt2ngL8b-Q&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":40,"id":"p6sXHCgxhuw","title":"100个句子记完7000个雅思单词第40节","dur":"10:29","url":"https://www.youtube.com/watch?v=p6sXHCgxhuw&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":41,"id":"aA3dkCU1YSs","title":"100个句子记完7000个雅思单词第41节","dur":"11:57","url":"https://www.youtube.com/watch?v=aA3dkCU1YSs&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":42,"id":"-f7sTpArlps","title":"100个句子记完7000个雅思单词第42节","dur":"11:10","url":"https://www.youtube.com/watch?v=-f7sTpArlps&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":43,"id":"AJeWX7WI1pw","title":"100个句子记完7000个雅思单词第43节","dur":"8:44","url":"https://www.youtube.com/watch?v=AJeWX7WI1pw&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":44,"id":"bBL06fu_uI4","title":"100个句子记完7000个雅思单词第44节","dur":"10:54","url":"https://www.youtube.com/watch?v=bBL06fu_uI4&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":45,"id":"_2ChlNa_-S8","title":"100个句子记完7000个雅思单词第45节","dur":"7:34","url":"https://www.youtube.com/watch?v=_2ChlNa_-S8&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":46,"id":"G6gjrop6vho","title":"100个句子记完7000个雅思单词第46节","dur":"11:06","url":"https://www.youtube.com/watch?v=G6gjrop6vho&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":47,"id":"e4vPA3_anQE","title":"100个句子记完7000个雅思单词第47节","dur":"13:19","url":"https://www.youtube.com/watch?v=e4vPA3_anQE&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":48,"id":"zWvUGpUYCBw","title":"100个句子记完7000个雅思单词第48节","dur":"8:38","url":"https://www.youtube.com/watch?v=zWvUGpUYCBw&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":49,"id":"WNWYP_v9bxM","title":"100个句子记完7000个雅思单词第49节49节","dur":"7:48","url":"https://www.youtube.com/watch?v=WNWYP_v9bxM&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":50,"id":"h16ZLCpCkrY","title":"100个句子记完7000个雅思单词第50节","dur":"9:36","url":"https://www.youtube.com/watch?v=h16ZLCpCkrY&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":51,"id":"IA3hSZ6qlnE","title":"100个句子记完7000个雅思单词第51节","dur":"17:14","url":"https://www.youtube.com/watch?v=IA3hSZ6qlnE&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":52,"id":"9_58oKKiGiQ","title":"100个句子记完7000个雅思单词第52节","dur":"14:46","url":"https://www.youtube.com/watch?v=9_58oKKiGiQ&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":53,"id":"weLZ8yANFGA","title":"100个句子记完7000个雅思单词第53节","dur":"14:09","url":"https://www.youtube.com/watch?v=weLZ8yANFGA&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":54,"id":"4QX_zFs7xnY","title":"100个句子记完7000个雅思单词第54节","dur":"12:30","url":"https://www.youtube.com/watch?v=4QX_zFs7xnY&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":55,"id":"KavH2D7zRCY","title":"100个句子记完7000个雅思单词第55节","dur":"12:19","url":"https://www.youtube.com/watch?v=KavH2D7zRCY&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":56,"id":"xM8lb4ScXcc","title":"100个句子记完7000个雅思单词第56节","dur":"12:06","url":"https://www.youtube.com/watch?v=xM8lb4ScXcc&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":57,"id":"nz7DrxckjaQ","title":"100个句子记完7000个雅思单词第57节","dur":"15:47","url":"https://www.youtube.com/watch?v=nz7DrxckjaQ&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":58,"id":"zBAYb2yDYUs","title":"100个句子记完7000个雅思单词第58节","dur":"13:04","url":"https://www.youtube.com/watch?v=zBAYb2yDYUs&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":59,"id":"nBxTt5A7j1E","title":"100个句子记完7000个雅思单词第59节","dur":"17:32","url":"https://www.youtube.com/watch?v=nBxTt5A7j1E&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":60,"id":"hc8M9UQQ6J0","title":"100个句子记完7000个雅思单词第60节","dur":"17:28","url":"https://www.youtube.com/watch?v=hc8M9UQQ6J0&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":61,"id":"LRQzTlCZV6U","title":"100个句子记完7000个雅思单词第61节","dur":"14:18","url":"https://www.youtube.com/watch?v=LRQzTlCZV6U&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":62,"id":"PRbpULpJ0HM","title":"100个句子记完7000个雅思单词第62节","dur":"15:25","url":"https://www.youtube.com/watch?v=PRbpULpJ0HM&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":63,"id":"Y5t5VdTETeA","title":"100个句子记完7000个雅思单词第63节","dur":"15:08","url":"https://www.youtube.com/watch?v=Y5t5VdTETeA&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":64,"id":"rVfhEn1cpe8","title":"100个句子记完7000个雅思单词第64节","dur":"13:22","url":"https://www.youtube.com/watch?v=rVfhEn1cpe8&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":65,"id":"QpyKbJbQnmQ","title":"100个句子记完7000个雅思单词第65节","dur":"12:42","url":"https://www.youtube.com/watch?v=QpyKbJbQnmQ&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":66,"id":"NbEjRFvwfrY","title":"100个句子记完7000个雅思单词第66节","dur":"10:50","url":"https://www.youtube.com/watch?v=NbEjRFvwfrY&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":67,"id":"FiSb_GGf6As","title":"100个句子记完7000个雅思单词第67节","dur":"15:25","url":"https://www.youtube.com/watch?v=FiSb_GGf6As&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":68,"id":"lcHju64l2FA","title":"100个句子记完7000个雅思单词第68节","dur":"11:24","url":"https://www.youtube.com/watch?v=lcHju64l2FA&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":69,"id":"k6iqifu_TZ8","title":"100个句子记完7000个雅思单词第69节","dur":"12:55","url":"https://www.youtube.com/watch?v=k6iqifu_TZ8&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":70,"id":"Zo8x972pl6o","title":"100个句子记完7000个雅思单词第70节","dur":"14:37","url":"https://www.youtube.com/watch?v=Zo8x972pl6o&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":71,"id":"m4ROC3zEWOw","title":"100个句子记完7000个雅思单词第71节","dur":"13:48","url":"https://www.youtube.com/watch?v=m4ROC3zEWOw&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":72,"id":"PrHKn5XqjuE","title":"100个句子记完7000个雅思单词第72节","dur":"14:59","url":"https://www.youtube.com/watch?v=PrHKn5XqjuE&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":73,"id":"LsXBgdp1Xtg","title":"100个句子记完7000个雅思单词第73节","dur":"16:23","url":"https://www.youtube.com/watch?v=LsXBgdp1Xtg&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":74,"id":"1pPAhgYQ_jo","title":"100个句子记完7000个雅思单词第74节","dur":"17:32","url":"https://www.youtube.com/watch?v=1pPAhgYQ_jo&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":75,"id":"GNa41arxMWE","title":"100个句子记完7000个雅思单词第75节","dur":"17:04","url":"https://www.youtube.com/watch?v=GNa41arxMWE&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":76,"id":"0kePkJSMF8U","title":"第100个句子记完7000个雅思单词76节","dur":"14:05","url":"https://www.youtube.com/watch?v=0kePkJSMF8U&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":77,"id":"DHdKOPTKUpw","title":"100个句子记完7000个雅思单词第77节","dur":"13:30","url":"https://www.youtube.com/watch?v=DHdKOPTKUpw&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":78,"id":"gci0NEY296I","title":"100个句子记完7000个雅思单词第78节","dur":"10:34","url":"https://www.youtube.com/watch?v=gci0NEY296I&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":79,"id":"lQ3hbxTM0-M","title":"100个句子记完7000个雅思单词第79节","dur":"8:39","url":"https://www.youtube.com/watch?v=lQ3hbxTM0-M&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":80,"id":"9_PDM4xgbpY","title":"100个句子记完7000个雅思单词第80节","dur":"12:48","url":"https://www.youtube.com/watch?v=9_PDM4xgbpY&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":81,"id":"omeScr27QQM","title":"100个句子记完7000个雅思单词第81节","dur":"13:13","url":"https://www.youtube.com/watch?v=omeScr27QQM&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":82,"id":"z_eQTKwV15Q","title":"100个句子记完7000个雅思单词第82节","dur":"12:40","url":"https://www.youtube.com/watch?v=z_eQTKwV15Q&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":83,"id":"5_NBl-pO9fw","title":"100个句子记完7000个雅思单词第83节","dur":"11:52","url":"https://www.youtube.com/watch?v=5_NBl-pO9fw&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":84,"id":"g7X3C80rDXQ","title":"100个句子记完7000个雅思单词第84节","dur":"13:32","url":"https://www.youtube.com/watch?v=g7X3C80rDXQ&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":85,"id":"r7fA7CDfPA0","title":"100个句子记完7000个雅思单词第85节","dur":"15:29","url":"https://www.youtube.com/watch?v=r7fA7CDfPA0&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":86,"id":"3b0ye2fXaRE","title":"100个句子记完7000个雅思单词第86节","dur":"13:28","url":"https://www.youtube.com/watch?v=3b0ye2fXaRE&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":87,"id":"JLEDldEJVkE","title":"100个句子记完7000个雅思单词第87节","dur":"13:25","url":"https://www.youtube.com/watch?v=JLEDldEJVkE&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":88,"id":"j58sUgfhIPk","title":"100个句子记完7000个雅思单词第88节","dur":"15:12","url":"https://www.youtube.com/watch?v=j58sUgfhIPk&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":89,"id":"j3X8k5nwIPY","title":"100个句子记完7000个雅思单词第89节","dur":"14:09","url":"https://www.youtube.com/watch?v=j3X8k5nwIPY&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":90,"id":"i-U3xnxa1-M","title":"100个句子记完7000个雅思单词第90节","dur":"14:20","url":"https://www.youtube.com/watch?v=i-U3xnxa1-M&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":91,"id":"CvmLdyMbjio","title":"100个句子记完7000个雅思单词第91节","dur":"17:03","url":"https://www.youtube.com/watch?v=CvmLdyMbjio&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":92,"id":"YL47seMrpBU","title":"100个句子记完7000个雅思单词第92节","dur":"16:06","url":"https://www.youtube.com/watch?v=YL47seMrpBU&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":93,"id":"rNT1SrfcEf0","title":"100个句子记完7000个雅思单词第93节","dur":"11:17","url":"https://www.youtube.com/watch?v=rNT1SrfcEf0&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":94,"id":"CTD-9QPlnVw","title":"100个句子记完7000个雅思单词第94节","dur":"12:18","url":"https://www.youtube.com/watch?v=CTD-9QPlnVw&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":95,"id":"BqYdAtOd4_Q","title":"100个句子记完7000个雅思单词第95节","dur":"17:57","url":"https://www.youtube.com/watch?v=BqYdAtOd4_Q&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":96,"id":"JzMaUb6VdPo","title":"100个句子记完7000个雅思单词第96节","dur":"17:12","url":"https://www.youtube.com/watch?v=JzMaUb6VdPo&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":97,"id":"EL1afslW7s0","title":"100个句子记完7000个雅思单词第97节","dur":"17:21","url":"https://www.youtube.com/watch?v=EL1afslW7s0&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":98,"id":"FKdmeRBt408","title":"100个句子记完7000个雅思单词第98节","dur":"12:53","url":"https://www.youtube.com/watch?v=FKdmeRBt408&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":99,"id":"za7lWb4pH7g","title":"100个句子记完7000个雅思单词第99节","dur":"12:00","url":"https://www.youtube.com/watch?v=za7lWb4pH7g&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"},{"n":100,"id":"7ukl7mOoPGE","title":"100个句子记完7000个雅思单词第100节","dur":"15:56","url":"https://www.youtube.com/watch?v=7ukl7mOoPGE&list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN"}],"days":[{"date":"2026-12-25","mm":"12","dd":"25","wd":"周五","phase":"2026年12月 ｜第一遍 1–5 节","vocab":"新学第1节（20–25分钟）：第1节","skill":"阅读：6–10题，划出题干与原文同义表达","speaking":"口语：Part 1 环境：3问，每问2–3句，听录音后重说","minutes":"50","lessons":[1],"type":"study"},{"date":"2026-12-26","mm":"12","dd":"26","wd":"周六","phase":"2026年12月 ｜第一遍 1–5 节","vocab":"10分钟周复盘；第1节","skill":"模考：入门诊断：听力20题+阅读1篇+查阅写作题型，记录正确数（小样本不换算总分）","speaking":"录制Part 1三题+Part 2一分钟，保留原始录音","minutes":"85","lessons":[1],"type":"study"},{"date":"2026-12-27","mm":"12","dd":"27","wd":"周日","phase":"2026年12月 ｜第一遍 1–5 节","vocab":"10分钟卡片复习/补漏；第1节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[1],"type":"study"},{"date":"2026-12-28","mm":"12","dd":"28","wd":"周一","phase":"2026年12月 ｜第一遍 1–5 节","vocab":"新学第2节（20–25分钟）：第2节","skill":"听力：Part 1：10题，先做后对答案；错词听写","speaking":"口语：Part 1 家乡：3问，每问2–3句，听录音后重说","minutes":"50","lessons":[2],"type":"study"},{"date":"2026-12-29","mm":"12","dd":"29","wd":"周二","phase":"2026年12月 ｜第一遍 1–5 节","vocab":"新学第3节（20–25分钟）：第3节","skill":"阅读：Passage 1：找主旨及定位，做6–10题","speaking":"口语：Part 1 朋友：3问，每问2–3句，听录音后重说","minutes":"50","lessons":[3],"type":"study"},{"date":"2026-12-30","mm":"12","dd":"30","wd":"周三","phase":"2026年12月 ｜第一遍 1–5 节","vocab":"新学第4节（20–25分钟）：第4节","skill":"写作：Task 2：审题+列提纲+写一个主体段","speaking":"口语：Part 1 图书与电影：3问，每问2–3句，听录音后重说","minutes":"55","lessons":[4],"type":"study"},{"date":"2026-12-31","mm":"12","dd":"31","wd":"周四","phase":"2026年12月 ｜第一遍 1–5 节","vocab":"新学第5节（20–25分钟）：第5节","skill":"听力：Part 2：听10题，回听错题句","speaking":"口语：Part 1 交通：3问，每问2–3句，听录音后重说","minutes":"50","lessons":[5],"type":"study"},{"date":"2027-01-01","mm":"01","dd":"01","wd":"周五","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"新学第6节（20–25分钟）：第6节","skill":"阅读：6–10题，划出题干与原文同义表达","speaking":"口语：Part 1 教育：3问，每问2–3句，听录音后重说","minutes":"50","lessons":[6],"type":"study"},{"date":"2027-01-02","mm":"01","dd":"02","wd":"周六","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"10分钟周复盘；第4节","skill":"阅读：一篇完整Passage，做题并标错因","speaking":"口语：15分钟模拟（科技），录音并重述","minutes":"85","lessons":[4],"type":"study"},{"date":"2027-01-03","mm":"01","dd":"03","wd":"周日","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"10分钟卡片复习/补漏；第2节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[2],"type":"study"},{"date":"2027-01-04","mm":"01","dd":"04","wd":"周一","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"新学第7节（20–25分钟）：第7节","skill":"听力：Part 1：10题，先做后对答案；错词听写","speaking":"口语：Part 1 日常作息：3问，每问2–3句，听录音后重说","minutes":"50","lessons":[7],"type":"study"},{"date":"2027-01-05","mm":"01","dd":"05","wd":"周二","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"新学第8节（20–25分钟）：第8节","skill":"阅读：Passage 1：找主旨及定位，做6–10题","speaking":"口语：Part 1 食物：3问，每问2–3句，听录音后重说","minutes":"50","lessons":[8],"type":"study"},{"date":"2027-01-06","mm":"01","dd":"06","wd":"周三","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"新学第9节（20–25分钟）：第9节","skill":"写作：Task 2：审题+列提纲+写一个主体段","speaking":"口语：Part 1 旅行：3问，每问2–3句，听录音后重说","minutes":"55","lessons":[9],"type":"study"},{"date":"2027-01-07","mm":"01","dd":"07","wd":"周四","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"新学第10节（20–25分钟）：第10节","skill":"听力：Part 2：听10题，回听错题句","speaking":"口语：Part 1 互联网：3问，每问2–3句，听录音后重说","minutes":"50","lessons":[10],"type":"study"},{"date":"2027-01-08","mm":"01","dd":"08","wd":"周五","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"新学第11节（20–25分钟）：第11节","skill":"阅读：6–10题，划出题干与原文同义表达","speaking":"口语：Part 1 工作与职业：3问，每问2–3句，听录音后重说","minutes":"50","lessons":[11],"type":"study"},{"date":"2027-01-09","mm":"01","dd":"09","wd":"周六","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"10分钟周复盘；第9节","skill":"写作：任选Task 1/2，提纲+完整一篇，按评分标准改","speaking":"口语：15分钟模拟（图书与电影），录音并重述","minutes":"80","lessons":[9],"type":"study"},{"date":"2027-01-10","mm":"01","dd":"10","wd":"周日","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"10分钟卡片复习/补漏；第7节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[7],"type":"study"},{"date":"2027-01-11","mm":"01","dd":"11","wd":"周一","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"新学第12节（20–25分钟）：第12节","skill":"听力：Part 1：10题，先做后对答案；错词听写","speaking":"口语：Part 1 周末：3问，每问2–3句，听录音后重说","minutes":"50","lessons":[12],"type":"study"},{"date":"2027-01-12","mm":"01","dd":"12","wd":"周二","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"新学第13节（20–25分钟）：第13节","skill":"阅读：Passage 1：找主旨及定位，做6–10题","speaking":"口语：Part 1 科技：3问，每问2–3句，听录音后重说","minutes":"50","lessons":[13],"type":"study"},{"date":"2027-01-13","mm":"01","dd":"13","wd":"周三","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"新学第14节（20–25分钟）：第14节","skill":"写作：Task 2：审题+列提纲+写一个主体段","speaking":"口语：Part 1 运动：3问，每问2–3句，听录音后重说","minutes":"55","lessons":[14],"type":"study"},{"date":"2027-01-14","mm":"01","dd":"14","wd":"周四","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"新学第15节（20–25分钟）：第15节","skill":"听力：Part 2：听10题，回听错题句","speaking":"口语：Part 1 环境：3问，每问2–3句，听录音后重说","minutes":"50","lessons":[15],"type":"study"},{"date":"2027-01-15","mm":"01","dd":"15","wd":"周五","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"新学第16节（20–25分钟）：第16节","skill":"阅读：6–10题，划出题干与原文同义表达","speaking":"口语：Part 1 健康：3问，每问2–3句，听录音后重说","minutes":"50","lessons":[16],"type":"study"},{"date":"2027-01-16","mm":"01","dd":"16","wd":"周六","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"10分钟周复盘；第14节","skill":"听力：Part 1+2，共20题并复盘","speaking":"口语：15分钟模拟（旅行），录音并重述","minutes":"80","lessons":[14],"type":"study"},{"date":"2027-01-17","mm":"01","dd":"17","wd":"周日","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"10分钟卡片复习/补漏；第12节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[12],"type":"study"},{"date":"2027-01-18","mm":"01","dd":"18","wd":"周一","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"新学第17节（20–25分钟）：第17节","skill":"听力：Part 1：10题，先做后对答案；错词听写","speaking":"口语：Part 1 朋友：3问，每问2–3句，听录音后重说","minutes":"50","lessons":[17],"type":"study"},{"date":"2027-01-19","mm":"01","dd":"19","wd":"周二","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"新学第18节（20–25分钟）：第18节","skill":"阅读：Passage 1：找主旨及定位，做6–10题","speaking":"口语：Part 1 图书与电影：3问，每问2–3句，听录音后重说","minutes":"50","lessons":[18],"type":"study"},{"date":"2027-01-20","mm":"01","dd":"20","wd":"周三","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"新学第19节（20–25分钟）：第19节","skill":"写作：Task 2：审题+列提纲+写一个主体段","speaking":"口语：Part 1 交通：3问，每问2–3句，听录音后重说","minutes":"55","lessons":[19],"type":"study"},{"date":"2027-01-21","mm":"01","dd":"21","wd":"周四","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"新学第20节（20–25分钟）：第20节","skill":"听力：Part 2：听10题，回听错题句","speaking":"口语：Part 1 教育：3问，每问2–3句，听录音后重说","minutes":"50","lessons":[20],"type":"study"},{"date":"2027-01-22","mm":"01","dd":"22","wd":"周五","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"新学第21节（20–25分钟）：第21节","skill":"阅读：6–10题，划出题干与原文同义表达","speaking":"口语：Part 1 城市生活：3问，每问2–3句，听录音后重说","minutes":"50","lessons":[21],"type":"study"},{"date":"2027-01-23","mm":"01","dd":"23","wd":"周六","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"10分钟周复盘；第19节","skill":"阅读：一篇完整Passage，做题并标错因","speaking":"口语：15分钟模拟（运动），录音并重述","minutes":"85","lessons":[19],"type":"study"},{"date":"2027-01-24","mm":"01","dd":"24","wd":"周日","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"10分钟卡片复习/补漏；第17节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[17],"type":"study"},{"date":"2027-01-25","mm":"01","dd":"25","wd":"周一","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"新学第22节（20–25分钟）：第22节","skill":"听力：Part 1：10题，先做后对答案；错词听写","speaking":"口语：Part 1 食物：3问，每问2–3句，听录音后重说","minutes":"50","lessons":[22],"type":"study"},{"date":"2027-01-26","mm":"01","dd":"26","wd":"周二","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"新学第23节（20–25分钟）：第23节","skill":"阅读：Passage 1：找主旨及定位，做6–10题","speaking":"口语：Part 1 旅行：3问，每问2–3句，听录音后重说","minutes":"50","lessons":[23],"type":"study"},{"date":"2027-01-27","mm":"01","dd":"27","wd":"周三","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"新学第24节（20–25分钟）：第24节","skill":"写作：Task 2：审题+列提纲+写一个主体段","speaking":"口语：Part 1 互联网：3问，每问2–3句，听录音后重说","minutes":"55","lessons":[24],"type":"study"},{"date":"2027-01-28","mm":"01","dd":"28","wd":"周四","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"新学第25节（20–25分钟）：第25节","skill":"听力：Part 2：听10题，回听错题句","speaking":"口语：Part 1 工作与职业：3问，每问2–3句，听录音后重说","minutes":"50","lessons":[25],"type":"study"},{"date":"2027-01-29","mm":"01","dd":"29","wd":"周五","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"新学第26节（20–25分钟）：第26节","skill":"阅读：6–10题，划出题干与原文同义表达","speaking":"口语：Part 1 文化：3问，每问2–3句，听录音后重说","minutes":"50","lessons":[26],"type":"study"},{"date":"2027-01-30","mm":"01","dd":"30","wd":"周六","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"10分钟周复盘；第24节","skill":"写作：任选Task 1/2，提纲+完整一篇，按评分标准改","speaking":"口语：15分钟模拟（交通），录音并重述","minutes":"80","lessons":[24],"type":"study"},{"date":"2027-01-31","mm":"01","dd":"31","wd":"周日","phase":"2027年01月 ｜第一遍 6–26 节","vocab":"10分钟卡片复习/补漏；第22节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[22],"type":"study"},{"date":"2027-02-01","mm":"02","dd":"01","wd":"周一","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"新学第27节（20–25分钟）：第27节","skill":"听力：Part 2/3选一组10题，限时后精听","speaking":"口语：Part 1 科技：4问，补原因/例子并重录","minutes":"50","lessons":[27],"type":"study"},{"date":"2027-02-02","mm":"02","dd":"02","wd":"周二","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"新学第28节（20–25分钟）：第28节","skill":"阅读：1篇文章中选8–13题，限时并记录定位错误","speaking":"口语：Part 2 运动：1分钟准备+1–2分钟说，重说1次","minutes":"50","lessons":[28],"type":"study"},{"date":"2027-02-03","mm":"02","dd":"03","wd":"周三","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"新学第29节（20–25分钟）：第29节","skill":"写作：Task 1：概述+关键对比；交替做Task 2主体段","speaking":"口语：Part 1 环境：4问，补原因/例子并重录","minutes":"55","lessons":[29],"type":"study"},{"date":"2027-02-04","mm":"02","dd":"04","wd":"周四","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"新学第30节（20–25分钟）：第30节","skill":"听力：Part 3/4选一组10题，错题转写并跟读","speaking":"口语：Part 2 健康：1分钟准备+1–2分钟说，重说1次","minutes":"50","lessons":[30],"type":"study"},{"date":"2027-02-05","mm":"02","dd":"05","wd":"周五","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"新学第31节（20–25分钟）：第31节","skill":"写作：Task 2：立场、论证、例证，分段练习","speaking":"口语：Part 1 学习新技能：4问，补原因/例子并重录","minutes":"55","lessons":[31],"type":"study"},{"date":"2027-02-06","mm":"02","dd":"06","wd":"周六","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"10分钟周复盘；第29节","skill":"听力：完整40题30分钟+复盘20分钟","speaking":"口语：15分钟模拟（互联网），录音并重述","minutes":"80","lessons":[29],"type":"study"},{"date":"2027-02-07","mm":"02","dd":"07","wd":"周日","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"10分钟卡片复习/补漏；第27节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[27],"type":"study"},{"date":"2027-02-08","mm":"02","dd":"08","wd":"周一","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"新学第32节（20–25分钟）：第32节","skill":"听力：Part 2/3选一组10题，限时后精听","speaking":"口语：Part 1 图书与电影：4问，补原因/例子并重录","minutes":"50","lessons":[32],"type":"study"},{"date":"2027-02-09","mm":"02","dd":"09","wd":"周二","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"新学第33节（20–25分钟）：第33节","skill":"阅读：1篇文章中选8–13题，限时并记录定位错误","speaking":"口语：Part 2 交通：1分钟准备+1–2分钟说，重说1次","minutes":"50","lessons":[33],"type":"study"},{"date":"2027-02-10","mm":"02","dd":"10","wd":"周三","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"新学第34节（20–25分钟）：第34节","skill":"写作：Task 1：概述+关键对比；交替做Task 2主体段","speaking":"口语：Part 1 教育：4问，补原因/例子并重录","minutes":"55","lessons":[34],"type":"study"},{"date":"2027-02-11","mm":"02","dd":"11","wd":"周四","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"新学第35节（20–25分钟）：第35节","skill":"听力：Part 3/4选一组10题，错题转写并跟读","speaking":"口语：Part 2 城市生活：1分钟准备+1–2分钟说，重说1次","minutes":"50","lessons":[35],"type":"study"},{"date":"2027-02-12","mm":"02","dd":"12","wd":"周五","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"新学第36节（20–25分钟）：第36节","skill":"写作：Task 2：立场、论证、例证，分段练习","speaking":"口语：Part 1 公共服务：4问，补原因/例子并重录","minutes":"55","lessons":[36],"type":"study"},{"date":"2027-02-13","mm":"02","dd":"13","wd":"周六","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"10分钟周复盘；第34节","skill":"阅读：完整40题60分钟，次日复盘","speaking":"口语：15分钟模拟（环境），录音并重述","minutes":"85","lessons":[34],"type":"study"},{"date":"2027-02-14","mm":"02","dd":"14","wd":"周日","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"10分钟卡片复习/补漏；第32节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[32],"type":"study"},{"date":"2027-02-15","mm":"02","dd":"15","wd":"周一","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"新学第37节（20–25分钟）：第37节","skill":"听力：Part 2/3选一组10题，限时后精听","speaking":"口语：Part 1 旅行：4问，补原因/例子并重录","minutes":"50","lessons":[37],"type":"study"},{"date":"2027-02-16","mm":"02","dd":"16","wd":"周二","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"新学第38节（20–25分钟）：第38节","skill":"阅读：1篇文章中选8–13题，限时并记录定位错误","speaking":"口语：Part 2 互联网：1分钟准备+1–2分钟说，重说1次","minutes":"50","lessons":[38],"type":"study"},{"date":"2027-02-17","mm":"02","dd":"17","wd":"周三","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"新学第39节（20–25分钟）：第39节","skill":"写作：Task 1：概述+关键对比；交替做Task 2主体段","speaking":"口语：Part 1 工作与职业：4问，补原因/例子并重录","minutes":"55","lessons":[39],"type":"study"},{"date":"2027-02-18","mm":"02","dd":"18","wd":"周四","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"新学第40节（20–25分钟）：第40节","skill":"听力：Part 3/4选一组10题，错题转写并跟读","speaking":"口语：Part 2 文化：1分钟准备+1–2分钟说，重说1次","minutes":"50","lessons":[40],"type":"study"},{"date":"2027-02-19","mm":"02","dd":"19","wd":"周五","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"新学第41节（20–25分钟）：第41节","skill":"写作：Task 2：立场、论证、例证，分段练习","speaking":"口语：Part 1 购物：4问，补原因/例子并重录","minutes":"55","lessons":[41],"type":"study"},{"date":"2027-02-20","mm":"02","dd":"20","wd":"周六","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"10分钟周复盘；第39节","skill":"写作：Task 1+2限时60分钟，次日改","speaking":"口语：15分钟模拟（教育），录音并重述","minutes":"85","lessons":[39],"type":"study"},{"date":"2027-02-21","mm":"02","dd":"21","wd":"周日","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"10分钟卡片复习/补漏；第37节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[37],"type":"study"},{"date":"2027-02-22","mm":"02","dd":"22","wd":"周一","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"新学第42节（20–25分钟）：第42节","skill":"听力：Part 2/3选一组10题，限时后精听","speaking":"口语：Part 1 运动：4问，补原因/例子并重录","minutes":"50","lessons":[42],"type":"study"},{"date":"2027-02-23","mm":"02","dd":"23","wd":"周二","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"新学第43节（20–25分钟）：第43节","skill":"阅读：1篇文章中选8–13题，限时并记录定位错误","speaking":"口语：Part 2 环境：1分钟准备+1–2分钟说，重说1次","minutes":"50","lessons":[43],"type":"study"},{"date":"2027-02-24","mm":"02","dd":"24","wd":"周三","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"新学第44节（20–25分钟）：第44节","skill":"写作：Task 1：概述+关键对比；交替做Task 2主体段","speaking":"口语：Part 1 健康：4问，补原因/例子并重录","minutes":"55","lessons":[44],"type":"study"},{"date":"2027-02-25","mm":"02","dd":"25","wd":"周四","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"新学第45节（20–25分钟）：第45节","skill":"听力：Part 3/4选一组10题，错题转写并跟读","speaking":"口语：Part 2 学习新技能：1分钟准备+1–2分钟说，重说1次","minutes":"50","lessons":[45],"type":"study"},{"date":"2027-02-26","mm":"02","dd":"26","wd":"周五","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"新学第46节（20–25分钟）：第46节","skill":"写作：Task 2：立场、论证、例证，分段练习","speaking":"口语：Part 1 未来计划：4问，补原因/例子并重录","minutes":"55","lessons":[46],"type":"study"},{"date":"2027-02-27","mm":"02","dd":"27","wd":"周六","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"10分钟周复盘；第44节","skill":"听力：完整40题30分钟+复盘20分钟","speaking":"口语：15分钟模拟（工作与职业），录音并重述","minutes":"80","lessons":[44],"type":"study"},{"date":"2027-02-28","mm":"02","dd":"28","wd":"周日","phase":"2027年02月 ｜第一遍 27–46 节","vocab":"10分钟卡片复习/补漏；第42节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[42],"type":"study"},{"date":"2027-03-01","mm":"03","dd":"01","wd":"周一","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"新学第47节（20–25分钟）：第47节","skill":"听力：Part 2/3选一组10题，限时后精听","speaking":"口语：Part 1 交通：4问，补原因/例子并重录","minutes":"50","lessons":[47],"type":"study"},{"date":"2027-03-02","mm":"03","dd":"02","wd":"周二","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"新学第48节（20–25分钟）：第48节","skill":"阅读：1篇文章中选8–13题，限时并记录定位错误","speaking":"口语：Part 2 教育：1分钟准备+1–2分钟说，重说1次","minutes":"50","lessons":[48],"type":"study"},{"date":"2027-03-03","mm":"03","dd":"03","wd":"周三","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"新学第49节（20–25分钟）：第49节","skill":"写作：Task 1：概述+关键对比；交替做Task 2主体段","speaking":"口语：Part 1 城市生活：4问，补原因/例子并重录","minutes":"55","lessons":[49],"type":"study"},{"date":"2027-03-04","mm":"03","dd":"04","wd":"周四","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"新学第50节（20–25分钟）：第50节","skill":"听力：Part 3/4选一组10题，错题转写并跟读","speaking":"口语：Part 2 公共服务：1分钟准备+1–2分钟说，重说1次","minutes":"50","lessons":[50],"type":"study"},{"date":"2027-03-05","mm":"03","dd":"05","wd":"周五","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"新学第51节（20–25分钟）：第51节","skill":"写作：Task 2：立场、论证、例证，分段练习","speaking":"口语：Part 1 一次困难经历：4问，补原因/例子并重录","minutes":"55","lessons":[51],"type":"study"},{"date":"2027-03-06","mm":"03","dd":"06","wd":"周六","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"10分钟周复盘；第49节","skill":"阅读：完整40题60分钟，次日复盘","speaking":"口语：15分钟模拟（健康），录音并重述","minutes":"85","lessons":[49],"type":"study"},{"date":"2027-03-07","mm":"03","dd":"07","wd":"周日","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"10分钟卡片复习/补漏；第47节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[47],"type":"study"},{"date":"2027-03-08","mm":"03","dd":"08","wd":"周一","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"新学第52节（20–25分钟）：第52节","skill":"听力：Part 2/3选一组10题，限时后精听","speaking":"口语：Part 1 互联网：4问，补原因/例子并重录","minutes":"50","lessons":[52],"type":"study"},{"date":"2027-03-09","mm":"03","dd":"09","wd":"周二","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"新学第53节（20–25分钟）：第53节","skill":"阅读：1篇文章中选8–13题，限时并记录定位错误","speaking":"口语：Part 2 工作与职业：1分钟准备+1–2分钟说，重说1次","minutes":"50","lessons":[53],"type":"study"},{"date":"2027-03-10","mm":"03","dd":"10","wd":"周三","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"新学第54节（20–25分钟）：第54节","skill":"写作：Task 1：概述+关键对比；交替做Task 2主体段","speaking":"口语：Part 1 文化：4问，补原因/例子并重录","minutes":"55","lessons":[54],"type":"study"},{"date":"2027-03-11","mm":"03","dd":"11","wd":"周四","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"新学第55节（20–25分钟）：第55节","skill":"听力：Part 3/4选一组10题，错题转写并跟读","speaking":"口语：Part 2 购物：1分钟准备+1–2分钟说，重说1次","minutes":"50","lessons":[55],"type":"study"},{"date":"2027-03-12","mm":"03","dd":"12","wd":"周五","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"新学第56节（20–25分钟）：第56节","skill":"写作：Task 2：立场、论证、例证，分段练习","speaking":"口语：Part 1 科研项目：4问，补原因/例子并重录","minutes":"55","lessons":[56],"type":"study"},{"date":"2027-03-13","mm":"03","dd":"13","wd":"周六","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"10分钟周复盘；第54节","skill":"写作：Task 1+2限时60分钟，次日改","speaking":"口语：15分钟模拟（城市生活），录音并重述","minutes":"85","lessons":[54],"type":"study"},{"date":"2027-03-14","mm":"03","dd":"14","wd":"周日","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"10分钟卡片复习/补漏；第52节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[52],"type":"study"},{"date":"2027-03-15","mm":"03","dd":"15","wd":"周一","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"新学第57节（20–25分钟）：第57节","skill":"听力：Part 2/3选一组10题，限时后精听","speaking":"口语：Part 1 环境：4问，补原因/例子并重录","minutes":"50","lessons":[57],"type":"study"},{"date":"2027-03-16","mm":"03","dd":"16","wd":"周二","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"新学第58节（20–25分钟）：第58节","skill":"阅读：1篇文章中选8–13题，限时并记录定位错误","speaking":"口语：Part 2 健康：1分钟准备+1–2分钟说，重说1次","minutes":"50","lessons":[58],"type":"study"},{"date":"2027-03-17","mm":"03","dd":"17","wd":"周三","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"新学第59节（20–25分钟）：第59节","skill":"写作：Task 1：概述+关键对比；交替做Task 2主体段","speaking":"口语：Part 1 学习新技能：4问，补原因/例子并重录","minutes":"55","lessons":[59],"type":"study"},{"date":"2027-03-18","mm":"03","dd":"18","wd":"周四","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"新学第60节（20–25分钟）：第60节","skill":"听力：Part 3/4选一组10题，错题转写并跟读","speaking":"口语：Part 2 未来计划：1分钟准备+1–2分钟说，重说1次","minutes":"50","lessons":[60],"type":"study"},{"date":"2027-03-19","mm":"03","dd":"19","wd":"周五","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"新学第61节（20–25分钟）：第61节","skill":"写作：Task 2：立场、论证、例证，分段练习","speaking":"口语：Part 1 学习与专业：4问，补原因/例子并重录","minutes":"55","lessons":[61],"type":"study"},{"date":"2027-03-20","mm":"03","dd":"20","wd":"周六","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"10分钟周复盘；第59节","skill":"听力：完整40题30分钟+复盘20分钟","speaking":"口语：15分钟模拟（文化），录音并重述","minutes":"80","lessons":[59],"type":"study"},{"date":"2027-03-21","mm":"03","dd":"21","wd":"周日","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"10分钟卡片复习/补漏；第57节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[57],"type":"study"},{"date":"2027-03-22","mm":"03","dd":"22","wd":"周一","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"新学第62节（20–25分钟）：第62节","skill":"听力：Part 2/3选一组10题，限时后精听","speaking":"口语：Part 1 教育：4问，补原因/例子并重录","minutes":"50","lessons":[62],"type":"study"},{"date":"2027-03-23","mm":"03","dd":"23","wd":"周二","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"新学第63节（20–25分钟）：第63节","skill":"阅读：1篇文章中选8–13题，限时并记录定位错误","speaking":"口语：Part 2 城市生活：1分钟准备+1–2分钟说，重说1次","minutes":"50","lessons":[63],"type":"study"},{"date":"2027-03-24","mm":"03","dd":"24","wd":"周三","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"新学第64节（20–25分钟）：第64节","skill":"写作：Task 1：概述+关键对比；交替做Task 2主体段","speaking":"口语：Part 1 公共服务：4问，补原因/例子并重录","minutes":"55","lessons":[64],"type":"study"},{"date":"2027-03-25","mm":"03","dd":"25","wd":"周四","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"新学第65节（20–25分钟）：第65节","skill":"听力：Part 3/4选一组10题，错题转写并跟读","speaking":"口语：Part 2 一次困难经历：1分钟准备+1–2分钟说，重说1次","minutes":"50","lessons":[65],"type":"study"},{"date":"2027-03-26","mm":"03","dd":"26","wd":"周五","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"新学第66节（20–25分钟）：第66节","skill":"写作：Task 2：立场、论证、例证，分段练习","speaking":"口语：Part 1 家乡：4问，补原因/例子并重录","minutes":"55","lessons":[66],"type":"study"},{"date":"2027-03-27","mm":"03","dd":"27","wd":"周六","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"10分钟周复盘；第64节","skill":"阅读：完整40题60分钟，次日复盘","speaking":"口语：15分钟模拟（学习新技能），录音并重述","minutes":"85","lessons":[64],"type":"study"},{"date":"2027-03-28","mm":"03","dd":"28","wd":"周日","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"10分钟卡片复习/补漏；第62节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[62],"type":"study"},{"date":"2027-03-29","mm":"03","dd":"29","wd":"周一","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"新学第67节（20–25分钟）：第67节","skill":"听力：Part 2/3选一组10题，限时后精听","speaking":"口语：Part 1 工作与职业：4问，补原因/例子并重录","minutes":"50","lessons":[67],"type":"study"},{"date":"2027-03-30","mm":"03","dd":"30","wd":"周二","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"新学第68节（20–25分钟）：第68节","skill":"阅读：1篇文章中选8–13题，限时并记录定位错误","speaking":"口语：Part 2 文化：1分钟准备+1–2分钟说，重说1次","minutes":"50","lessons":[68],"type":"study"},{"date":"2027-03-31","mm":"03","dd":"31","wd":"周三","phase":"2027年03月 ｜第一遍 47–69 节","vocab":"新学第69节（20–25分钟）：第69节","skill":"写作：Task 1：概述+关键对比；交替做Task 2主体段","speaking":"口语：Part 1 购物：4问，补原因/例子并重录","minutes":"55","lessons":[69],"type":"study"},{"date":"2027-04-01","mm":"04","dd":"01","wd":"周四","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"新学第70节（20–25分钟）：第70节","skill":"听力：Part 3/4选一组10题，错题转写并跟读","speaking":"口语：Part 2 科研项目：1分钟准备+1–2分钟说，重说1次","minutes":"50","lessons":[70],"type":"study"},{"date":"2027-04-02","mm":"04","dd":"02","wd":"周五","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"新学第71节（20–25分钟）：第71节","skill":"写作：Task 2：立场、论证、例证，分段练习","speaking":"口语：Part 1 日常作息：4问，补原因/例子并重录","minutes":"55","lessons":[71],"type":"study"},{"date":"2027-04-03","mm":"04","dd":"03","wd":"周六","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"10分钟周复盘；第69节","skill":"写作：Task 2限时40分钟，15分钟修改","speaking":"口语：15分钟模拟（公共服务），录音并重述","minutes":"80","lessons":[69],"type":"study"},{"date":"2027-04-04","mm":"04","dd":"04","wd":"周日","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"10分钟卡片复习/补漏；第67节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[67],"type":"study"},{"date":"2027-04-05","mm":"04","dd":"05","wd":"周一","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"复习错词（10–15分钟）；第5节","skill":"听力：薄弱Part 10题限时，精听错题","speaking":"口语：Part 2 健康：1分钟准备+2分钟说","minutes":"55","lessons":[5],"type":"study"},{"date":"2027-04-06","mm":"04","dd":"06","wd":"周二","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"复习错词（10–15分钟）；第6节","skill":"阅读：陌生Passage限时，复盘错题","speaking":"口语：Part 3 学习新技能：2问，观点+原因+例子","minutes":"55","lessons":[6],"type":"study"},{"date":"2027-04-07","mm":"04","dd":"07","wd":"周三","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"复习错词（10–15分钟）；第7节","skill":"写作：Task 2提纲+主体段或Task 1限时20分钟","speaking":"口语：Part 2 未来计划：1分钟准备+2分钟说","minutes":"55","lessons":[7],"type":"study"},{"date":"2027-04-08","mm":"04","dd":"08","wd":"周四","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"复习错词（10–15分钟）；第8节","skill":"听力：一组10–20题，集中检查错因","speaking":"口语：Part 3 学习与专业：2问，观点+原因+例子","minutes":"55","lessons":[8],"type":"study"},{"date":"2027-04-09","mm":"04","dd":"09","wd":"周五","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"复习错词（10–15分钟）；第9节","skill":"写作：限时一道Task 1或改一篇Task 2","speaking":"口语：Part 2 周末：1分钟准备+2分钟说","minutes":"55","lessons":[9],"type":"study"},{"date":"2027-04-10","mm":"04","dd":"10","wd":"周六","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"不加新词","skill":"模考：完整L/R/W：约150分钟不中断；如无整段时间分两天并注明；不重复计分旧卷","speaking":"口语：15分钟模拟Part 1–3","minutes":"165","lessons":[],"type":"study"},{"date":"2027-04-11","mm":"04","dd":"11","wd":"周日","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"10分钟卡片复习/补漏；第67节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[67],"type":"study"},{"date":"2027-04-12","mm":"04","dd":"12","wd":"周一","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"复习错词（10–15分钟）；第10节","skill":"听力：薄弱Part 10题限时，精听错题","speaking":"口语：Part 2 城市生活：1分钟准备+2分钟说","minutes":"55","lessons":[10],"type":"study"},{"date":"2027-04-13","mm":"04","dd":"13","wd":"周二","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"复习错词（10–15分钟）；第11节","skill":"阅读：陌生Passage限时，复盘错题","speaking":"口语：Part 3 公共服务：2问，观点+原因+例子","minutes":"55","lessons":[11],"type":"study"},{"date":"2027-04-14","mm":"04","dd":"14","wd":"周三","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"复习错词（10–15分钟）；第12节","skill":"写作：Task 2提纲+主体段或Task 1限时20分钟","speaking":"口语：Part 2 一次困难经历：1分钟准备+2分钟说","minutes":"55","lessons":[12],"type":"study"},{"date":"2027-04-15","mm":"04","dd":"15","wd":"周四","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"复习错词（10–15分钟）；第13节","skill":"听力：一组10–20题，集中检查错因","speaking":"口语：Part 3 家乡：2问，观点+原因+例子","minutes":"55","lessons":[13],"type":"study"},{"date":"2027-04-16","mm":"04","dd":"16","wd":"周五","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"复习错词，不看新课；第70节","skill":"查看考试安排、证件与考场要求；早睡","speaking":"5分钟自然自述","minutes":"20","lessons":[70],"type":"study"},{"date":"2027-04-17","mm":"04","dd":"17","wd":"周六","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"不学新课","skill":"预留考试日（暂定，未报名）","speaking":"按实际口语预约","minutes":"考试日","lessons":[],"type":"exam"},{"date":"2027-04-18","mm":"04","dd":"18","wd":"周日","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"休息","skill":"只记下考试感受，等正式成绩","speaking":"可休息","minutes":"0","lessons":[],"type":"rest"},{"date":"2027-04-19","mm":"04","dd":"19","wd":"周一","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"新学第72节（20–25分钟）：第72节","skill":"写作：回顾首考题感，列出听读写说最不稳处；成绩出来后按分项改计划","speaking":"口语：Part 2 文化：1分钟准备+2分钟说","minutes":"55","lessons":[72],"type":"study"},{"date":"2027-04-20","mm":"04","dd":"20","wd":"周二","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"新学第73节（20–25分钟）：第73节","skill":"阅读：1篇文章中选8–13题，限时并记录定位错误","speaking":"口语：Part 3 购物：2问，观点+原因+例子","minutes":"50","lessons":[73],"type":"study"},{"date":"2027-04-21","mm":"04","dd":"21","wd":"周三","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"新学第74节（20–25分钟）：第74节","skill":"写作：Task 1：概述+关键对比；交替做Task 2主体段","speaking":"口语：Part 2 科研项目：1分钟准备+2分钟说","minutes":"55","lessons":[74],"type":"study"},{"date":"2027-04-22","mm":"04","dd":"22","wd":"周四","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"新学第75节（20–25分钟）：第75节","skill":"听力：Part 3/4选一组10题，错题转写并跟读","speaking":"口语：Part 3 日常作息：2问，观点+原因+例子","minutes":"50","lessons":[75],"type":"study"},{"date":"2027-04-23","mm":"04","dd":"23","wd":"周五","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"新学第76节（20–25分钟）：第76节","skill":"写作：Task 2：立场、论证、例证，分段练习","speaking":"口语：Part 2 食物：1分钟准备+2分钟说","minutes":"55","lessons":[76],"type":"study"},{"date":"2027-04-24","mm":"04","dd":"24","wd":"周六","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"10分钟周复盘；第74节","skill":"写作：Task 2限时40分钟，15分钟修改","speaking":"口语：15分钟模拟（一次困难经历），录音并重述","minutes":"80","lessons":[74],"type":"study"},{"date":"2027-04-25","mm":"04","dd":"25","wd":"周日","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"10分钟卡片复习/补漏；第72节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[72],"type":"study"},{"date":"2027-04-26","mm":"04","dd":"26","wd":"周一","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"新学第77节（20–25分钟）：第77节","skill":"听力：Part 2/3选一组10题，限时后精听","speaking":"口语：Part 2 学习新技能：1分钟准备+2分钟说","minutes":"50","lessons":[77],"type":"study"},{"date":"2027-04-27","mm":"04","dd":"27","wd":"周二","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"新学第78节（20–25分钟）：第78节","skill":"阅读：1篇文章中选8–13题，限时并记录定位错误","speaking":"口语：Part 3 未来计划：2问，观点+原因+例子","minutes":"50","lessons":[78],"type":"study"},{"date":"2027-04-28","mm":"04","dd":"28","wd":"周三","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"新学第79节（20–25分钟）：第79节","skill":"写作：Task 1：概述+关键对比；交替做Task 2主体段","speaking":"口语：Part 2 学习与专业：1分钟准备+2分钟说","minutes":"55","lessons":[79],"type":"study"},{"date":"2027-04-29","mm":"04","dd":"29","wd":"周四","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"新学第80节（20–25分钟）：第80节","skill":"听力：Part 3/4选一组10题，错题转写并跟读","speaking":"口语：Part 3 周末：2问，观点+原因+例子","minutes":"50","lessons":[80],"type":"study"},{"date":"2027-04-30","mm":"04","dd":"30","wd":"周五","phase":"2027年04月 ｜第一遍 70–81 节","vocab":"新学第81节（20–25分钟）：第81节","skill":"写作：Task 2：立场、论证、例证，分段练习","speaking":"口语：Part 2 科技：1分钟准备+2分钟说","minutes":"55","lessons":[81],"type":"study"},{"date":"2027-05-01","mm":"05","dd":"01","wd":"周六","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"10分钟周复盘；第79节","skill":"听力：完整40题30分钟+复盘20分钟","speaking":"口语：15分钟模拟（科研项目），录音并重述","minutes":"80","lessons":[79],"type":"study"},{"date":"2027-05-02","mm":"05","dd":"02","wd":"周日","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"10分钟卡片复习/补漏；第77节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[77],"type":"study"},{"date":"2027-05-03","mm":"05","dd":"03","wd":"周一","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"新学第82节（20–25分钟）：第82节","skill":"听力：Part 2/3选一组10题，限时后精听","speaking":"口语：Part 2 公共服务：1分钟准备+2分钟说","minutes":"50","lessons":[82],"type":"study"},{"date":"2027-05-04","mm":"05","dd":"04","wd":"周二","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"新学第83节（20–25分钟）：第83节","skill":"阅读：1篇文章中选8–13题，限时并记录定位错误","speaking":"口语：Part 3 一次困难经历：2问，观点+原因+例子","minutes":"50","lessons":[83],"type":"study"},{"date":"2027-05-05","mm":"05","dd":"05","wd":"周三","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"新学第84节（20–25分钟）：第84节","skill":"写作：Task 1：概述+关键对比；交替做Task 2主体段","speaking":"口语：Part 2 家乡：1分钟准备+2分钟说","minutes":"55","lessons":[84],"type":"study"},{"date":"2027-05-06","mm":"05","dd":"06","wd":"周四","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"新学第85节（20–25分钟）：第85节","skill":"听力：Part 3/4选一组10题，错题转写并跟读","speaking":"口语：Part 3 朋友：2问，观点+原因+例子","minutes":"50","lessons":[85],"type":"study"},{"date":"2027-05-07","mm":"05","dd":"07","wd":"周五","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"新学第86节（20–25分钟）：第86节","skill":"写作：Task 2：立场、论证、例证，分段练习","speaking":"口语：Part 2 图书与电影：1分钟准备+2分钟说","minutes":"55","lessons":[86],"type":"study"},{"date":"2027-05-08","mm":"05","dd":"08","wd":"周六","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"10分钟周复盘；第84节","skill":"阅读：完整40题60分钟，次日复盘","speaking":"口语：15分钟模拟（学习与专业），录音并重述","minutes":"85","lessons":[84],"type":"study"},{"date":"2027-05-09","mm":"05","dd":"09","wd":"周日","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"10分钟卡片复习/补漏；第82节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[82],"type":"study"},{"date":"2027-05-10","mm":"05","dd":"10","wd":"周一","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"新学第87节（20–25分钟）：第87节","skill":"听力：Part 2/3选一组10题，限时后精听","speaking":"口语：Part 2 购物：1分钟准备+2分钟说","minutes":"50","lessons":[87],"type":"study"},{"date":"2027-05-11","mm":"05","dd":"11","wd":"周二","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"新学第88节（20–25分钟）：第88节","skill":"阅读：1篇文章中选8–13题，限时并记录定位错误","speaking":"口语：Part 3 科研项目：2问，观点+原因+例子","minutes":"50","lessons":[88],"type":"study"},{"date":"2027-05-12","mm":"05","dd":"12","wd":"周三","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"新学第89节（20–25分钟）：第89节","skill":"写作：Task 1：概述+关键对比；交替做Task 2主体段","speaking":"口语：Part 2 日常作息：1分钟准备+2分钟说","minutes":"55","lessons":[89],"type":"study"},{"date":"2027-05-13","mm":"05","dd":"13","wd":"周四","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"新学第90节（20–25分钟）：第90节","skill":"听力：Part 3/4选一组10题，错题转写并跟读","speaking":"口语：Part 3 食物：2问，观点+原因+例子","minutes":"50","lessons":[90],"type":"study"},{"date":"2027-05-14","mm":"05","dd":"14","wd":"周五","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"新学第91节（20–25分钟）：第91节","skill":"写作：Task 2：立场、论证、例证，分段练习","speaking":"口语：Part 2 旅行：1分钟准备+2分钟说","minutes":"55","lessons":[91],"type":"study"},{"date":"2027-05-15","mm":"05","dd":"15","wd":"周六","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"10分钟周复盘；第89节","skill":"写作：Task 2限时40分钟，15分钟修改","speaking":"口语：15分钟模拟（家乡），录音并重述","minutes":"80","lessons":[89],"type":"study"},{"date":"2027-05-16","mm":"05","dd":"16","wd":"周日","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"10分钟卡片复习/补漏；第87节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[87],"type":"study"},{"date":"2027-05-17","mm":"05","dd":"17","wd":"周一","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"新学第92节（20–25分钟）：第92节","skill":"听力：Part 2/3选一组10题，限时后精听","speaking":"口语：Part 2 未来计划：1分钟准备+2分钟说","minutes":"50","lessons":[92],"type":"study"},{"date":"2027-05-18","mm":"05","dd":"18","wd":"周二","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"新学第93节（20–25分钟）：第93节","skill":"阅读：1篇文章中选8–13题，限时并记录定位错误","speaking":"口语：Part 3 学习与专业：2问，观点+原因+例子","minutes":"50","lessons":[93],"type":"study"},{"date":"2027-05-19","mm":"05","dd":"19","wd":"周三","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"新学第94节（20–25分钟）：第94节","skill":"写作：Task 1：概述+关键对比；交替做Task 2主体段","speaking":"口语：Part 2 周末：1分钟准备+2分钟说","minutes":"55","lessons":[94],"type":"study"},{"date":"2027-05-20","mm":"05","dd":"20","wd":"周四","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"新学第95节（20–25分钟）：第95节","skill":"听力：Part 3/4选一组10题，错题转写并跟读","speaking":"口语：Part 3 科技：2问，观点+原因+例子","minutes":"50","lessons":[95],"type":"study"},{"date":"2027-05-21","mm":"05","dd":"21","wd":"周五","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"新学第96节（20–25分钟）：第96节","skill":"写作：Task 2：立场、论证、例证，分段练习","speaking":"口语：Part 2 运动：1分钟准备+2分钟说","minutes":"55","lessons":[96],"type":"study"},{"date":"2027-05-22","mm":"05","dd":"22","wd":"周六","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"10分钟周复盘；第94节","skill":"听力：完整40题30分钟+复盘20分钟","speaking":"口语：15分钟模拟（日常作息），录音并重述","minutes":"80","lessons":[94],"type":"study"},{"date":"2027-05-23","mm":"05","dd":"23","wd":"周日","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"10分钟卡片复习/补漏；第92节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[92],"type":"study"},{"date":"2027-05-24","mm":"05","dd":"24","wd":"周一","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"新学第97节（20–25分钟）：第97节","skill":"听力：Part 2/3选一组10题，限时后精听","speaking":"口语：Part 2 一次困难经历：1分钟准备+2分钟说","minutes":"50","lessons":[97],"type":"study"},{"date":"2027-05-25","mm":"05","dd":"25","wd":"周二","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"新学第98节（20–25分钟）：第98节","skill":"阅读：1篇文章中选8–13题，限时并记录定位错误","speaking":"口语：Part 3 家乡：2问，观点+原因+例子","minutes":"50","lessons":[98],"type":"study"},{"date":"2027-05-26","mm":"05","dd":"26","wd":"周三","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"新学第99节（20–25分钟）：第99节","skill":"写作：Task 1：概述+关键对比；交替做Task 2主体段","speaking":"口语：Part 2 朋友：1分钟准备+2分钟说","minutes":"55","lessons":[99],"type":"study"},{"date":"2027-05-27","mm":"05","dd":"27","wd":"周四","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"新学第100节（20–25分钟）：第100节","skill":"听力：Part 3/4选一组10题，错题转写并跟读","speaking":"口语：Part 3 图书与电影：2问，观点+原因+例子","minutes":"50","lessons":[100],"type":"study"},{"date":"2027-05-28","mm":"05","dd":"28","wd":"周五","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"复习错词（10–15分钟）；第15节","skill":"写作：Task 2：立场、论证、例证，分段练习","speaking":"口语：Part 2 交通：1分钟准备+2分钟说","minutes":"55","lessons":[15],"type":"study"},{"date":"2027-05-29","mm":"05","dd":"29","wd":"周六","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"10分钟周复盘；第98节","skill":"阅读：完整40题60分钟，次日复盘","speaking":"口语：15分钟模拟（周末），录音并重述","minutes":"85","lessons":[98],"type":"study"},{"date":"2027-05-30","mm":"05","dd":"30","wd":"周日","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"10分钟卡片复习/补漏；第96节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[96],"type":"study"},{"date":"2027-05-31","mm":"05","dd":"31","wd":"周一","phase":"2027年05月 ｜第一遍 82–100 节","vocab":"二轮回忆15分钟（不全看）；第1节、第2节、第3节","skill":"听力：Part 3/4，10题限时，分析干扰选项","speaking":"口语：Part 2 科研项目：2分钟录音，修正后复述","minutes":"55","lessons":[1,2,3],"type":"study"},{"date":"2027-06-01","mm":"06","dd":"01","wd":"周二","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"二轮回忆15分钟（不全看）；第4节、第5节、第6节","skill":"阅读：Passage 2/3，约20分钟一篇，记录耗时","speaking":"口语：Part 3 日常作息：2–3问，解释与例证","minutes":"55","lessons":[4,5,6],"type":"study"},{"date":"2027-06-02","mm":"06","dd":"02","wd":"周三","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"二轮回忆15分钟（不全看）；第7节、第8节、第9节","skill":"写作：Task 2限时写主体段，检查论证与语法","speaking":"口语：Part 2 食物：2分钟录音，修正后复述","minutes":"55","lessons":[7,8,9],"type":"study"},{"date":"2027-06-03","mm":"06","dd":"03","wd":"周四","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"二轮回忆15分钟（不全看）；第10节、第11节、第12节","skill":"听力：10–20题；复盘拼写、复数和同义替换","speaking":"口语：Part 3 旅行：2–3问，解释与例证","minutes":"55","lessons":[10,11,12],"type":"study"},{"date":"2027-06-04","mm":"06","dd":"04","wd":"周五","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"二轮回忆15分钟（不全看）；第13节、第14节、第15节","skill":"写作：Task 1限时20分钟并自查；隔周改Task 2","speaking":"口语：Part 2 互联网：2分钟录音，修正后复述","minutes":"55","lessons":[13,14,15],"type":"study"},{"date":"2027-06-05","mm":"06","dd":"05","wd":"周六","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"10分钟周复盘；第98节","skill":"写作：Task 2限时40分钟，15分钟修改","speaking":"口语：15分钟模拟（朋友），录音并重述","minutes":"80","lessons":[98],"type":"study"},{"date":"2027-06-06","mm":"06","dd":"06","wd":"周日","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"10分钟卡片复习/补漏；第96节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[96],"type":"study"},{"date":"2027-06-07","mm":"06","dd":"07","wd":"周一","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"二轮回忆15分钟（不全看）；第16节、第17节、第18节","skill":"听力：Part 3/4，10题限时，分析干扰选项","speaking":"口语：Part 2 学习与专业：2分钟录音，修正后复述","minutes":"55","lessons":[16,17,18],"type":"study"},{"date":"2027-06-08","mm":"06","dd":"08","wd":"周二","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"二轮回忆15分钟（不全看）；第19节、第20节、第21节","skill":"阅读：Passage 2/3，约20分钟一篇，记录耗时","speaking":"口语：Part 3 周末：2–3问，解释与例证","minutes":"55","lessons":[19,20,21],"type":"study"},{"date":"2027-06-09","mm":"06","dd":"09","wd":"周三","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"二轮回忆15分钟（不全看）；第22节、第23节、第24节","skill":"写作：Task 2限时写主体段，检查论证与语法","speaking":"口语：Part 2 科技：2分钟录音，修正后复述","minutes":"55","lessons":[22,23,24],"type":"study"},{"date":"2027-06-10","mm":"06","dd":"10","wd":"周四","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"二轮回忆15分钟（不全看）；第25节、第26节、第27节","skill":"听力：10–20题；复盘拼写、复数和同义替换","speaking":"口语：Part 3 运动：2–3问，解释与例证","minutes":"55","lessons":[25,26,27],"type":"study"},{"date":"2027-06-11","mm":"06","dd":"11","wd":"周五","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"二轮回忆15分钟（不全看）；第28节、第29节、第30节","skill":"写作：Task 1限时20分钟并自查；隔周改Task 2","speaking":"口语：Part 2 环境：2分钟录音，修正后复述","minutes":"55","lessons":[28,29,30],"type":"study"},{"date":"2027-06-12","mm":"06","dd":"12","wd":"周六","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"10分钟周复盘；第98节","skill":"听力：完整40题30分钟+复盘20分钟","speaking":"口语：15分钟模拟（食物），录音并重述","minutes":"80","lessons":[98],"type":"study"},{"date":"2027-06-13","mm":"06","dd":"13","wd":"周日","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"10分钟卡片复习/补漏；第96节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[96],"type":"study"},{"date":"2027-06-14","mm":"06","dd":"14","wd":"周一","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"二轮回忆15分钟（不全看）；第31节、第32节、第33节","skill":"听力：Part 3/4，10题限时，分析干扰选项","speaking":"口语：Part 2 家乡：2分钟录音，修正后复述","minutes":"55","lessons":[31,32,33],"type":"study"},{"date":"2027-06-15","mm":"06","dd":"15","wd":"周二","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"二轮回忆15分钟（不全看）；第34节、第35节、第36节","skill":"阅读：Passage 2/3，约20分钟一篇，记录耗时","speaking":"口语：Part 3 朋友：2–3问，解释与例证","minutes":"55","lessons":[34,35,36],"type":"study"},{"date":"2027-06-16","mm":"06","dd":"16","wd":"周三","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"二轮回忆15分钟（不全看）；第37节、第38节、第39节","skill":"写作：Task 2限时写主体段，检查论证与语法","speaking":"口语：Part 2 图书与电影：2分钟录音，修正后复述","minutes":"55","lessons":[37,38,39],"type":"study"},{"date":"2027-06-17","mm":"06","dd":"17","wd":"周四","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"二轮回忆15分钟（不全看）；第40节、第41节、第42节","skill":"听力：10–20题；复盘拼写、复数和同义替换","speaking":"口语：Part 3 交通：2–3问，解释与例证","minutes":"55","lessons":[40,41,42],"type":"study"},{"date":"2027-06-18","mm":"06","dd":"18","wd":"周五","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"二轮回忆15分钟（不全看）；第43节、第44节、第45节","skill":"写作：Task 1限时20分钟并自查；隔周改Task 2","speaking":"口语：Part 2 教育：2分钟录音，修正后复述","minutes":"55","lessons":[43,44,45],"type":"study"},{"date":"2027-06-19","mm":"06","dd":"19","wd":"周六","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"10分钟周复盘；第98节","skill":"阅读：完整40题60分钟，次日复盘","speaking":"口语：15分钟模拟（科技），录音并重述","minutes":"85","lessons":[98],"type":"study"},{"date":"2027-06-20","mm":"06","dd":"20","wd":"周日","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"10分钟卡片复习/补漏；第96节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[96],"type":"study"},{"date":"2027-06-21","mm":"06","dd":"21","wd":"周一","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"二轮回忆15分钟（不全看）；第46节、第47节、第48节","skill":"听力：Part 3/4，10题限时，分析干扰选项","speaking":"口语：Part 2 日常作息：2分钟录音，修正后复述","minutes":"55","lessons":[46,47,48],"type":"study"},{"date":"2027-06-22","mm":"06","dd":"22","wd":"周二","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"二轮回忆15分钟（不全看）；第49节、第50节、第51节","skill":"阅读：Passage 2/3，约20分钟一篇，记录耗时","speaking":"口语：Part 3 食物：2–3问，解释与例证","minutes":"55","lessons":[49,50,51],"type":"study"},{"date":"2027-06-23","mm":"06","dd":"23","wd":"周三","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"二轮回忆15分钟（不全看）；第52节、第53节、第54节","skill":"写作：Task 2限时写主体段，检查论证与语法","speaking":"口语：Part 2 旅行：2分钟录音，修正后复述","minutes":"55","lessons":[52,53,54],"type":"study"},{"date":"2027-06-24","mm":"06","dd":"24","wd":"周四","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"二轮回忆15分钟（不全看）；第55节、第56节、第57节","skill":"听力：10–20题；复盘拼写、复数和同义替换","speaking":"口语：Part 3 互联网：2–3问，解释与例证","minutes":"55","lessons":[55,56,57],"type":"study"},{"date":"2027-06-25","mm":"06","dd":"25","wd":"周五","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"二轮回忆15分钟（不全看）；第58节、第59节、第60节","skill":"写作：Task 1限时20分钟并自查；隔周改Task 2","speaking":"口语：Part 2 工作与职业：2分钟录音，修正后复述","minutes":"55","lessons":[58,59,60],"type":"study"},{"date":"2027-06-26","mm":"06","dd":"26","wd":"周六","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"10分钟周复盘；第98节","skill":"写作：Task 2限时40分钟，15分钟修改","speaking":"口语：15分钟模拟（图书与电影），录音并重述","minutes":"80","lessons":[98],"type":"study"},{"date":"2027-06-27","mm":"06","dd":"27","wd":"周日","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"10分钟卡片复习/补漏；第96节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[96],"type":"study"},{"date":"2027-06-28","mm":"06","dd":"28","wd":"周一","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"二轮回忆15分钟（不全看）；第61节、第62节、第63节","skill":"听力：Part 3/4，10题限时，分析干扰选项","speaking":"口语：Part 2 周末：2分钟录音，修正后复述","minutes":"55","lessons":[61,62,63],"type":"study"},{"date":"2027-06-29","mm":"06","dd":"29","wd":"周二","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"二轮回忆15分钟（不全看）；第64节、第65节、第66节","skill":"阅读：Passage 2/3，约20分钟一篇，记录耗时","speaking":"口语：Part 3 科技：2–3问，解释与例证","minutes":"55","lessons":[64,65,66],"type":"study"},{"date":"2027-06-30","mm":"06","dd":"30","wd":"周三","phase":"2027年06月 ｜第二遍 4–69 节","vocab":"二轮回忆15分钟（不全看）；第67节、第68节、第69节","skill":"写作：Task 2限时写主体段，检查论证与语法","speaking":"口语：Part 2 运动：2分钟录音，修正后复述","minutes":"55","lessons":[67,68,69],"type":"study"},{"date":"2027-07-01","mm":"07","dd":"01","wd":"周四","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"二轮回忆15分钟（不全看）；第70节、第71节、第72节","skill":"听力：10–20题；复盘拼写、复数和同义替换","speaking":"口语：Part 3 环境：2–3问，解释与例证","minutes":"55","lessons":[70,71,72],"type":"study"},{"date":"2027-07-02","mm":"07","dd":"02","wd":"周五","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"二轮回忆15分钟（不全看）；第73节、第74节、第75节","skill":"写作：Task 1限时20分钟并自查；隔周改Task 2","speaking":"口语：Part 2 健康：2分钟录音，修正后复述","minutes":"55","lessons":[73,74,75],"type":"study"},{"date":"2027-07-03","mm":"07","dd":"03","wd":"周六","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"10分钟周复盘；第98节","skill":"听力：完整40题30分钟+复盘20分钟","speaking":"口语：15分钟模拟（旅行），录音并重述","minutes":"80","lessons":[98],"type":"study"},{"date":"2027-07-04","mm":"07","dd":"04","wd":"周日","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"10分钟卡片复习/补漏；第96节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[96],"type":"study"},{"date":"2027-07-05","mm":"07","dd":"05","wd":"周一","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"二轮回忆15分钟（不全看）；第76节、第77节、第78节","skill":"听力：Part 3/4，10题限时，分析干扰选项","speaking":"口语：Part 2 朋友：2分钟录音，修正后复述","minutes":"55","lessons":[76,77,78],"type":"study"},{"date":"2027-07-06","mm":"07","dd":"06","wd":"周二","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"二轮回忆15分钟（不全看）；第79节、第80节、第81节","skill":"阅读：Passage 2/3，约20分钟一篇，记录耗时","speaking":"口语：Part 3 图书与电影：2–3问，解释与例证","minutes":"55","lessons":[79,80,81],"type":"study"},{"date":"2027-07-07","mm":"07","dd":"07","wd":"周三","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"二轮回忆15分钟（不全看）；第82节、第83节、第84节","skill":"写作：Task 2限时写主体段，检查论证与语法","speaking":"口语：Part 2 交通：2分钟录音，修正后复述","minutes":"55","lessons":[82,83,84],"type":"study"},{"date":"2027-07-08","mm":"07","dd":"08","wd":"周四","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"二轮回忆15分钟（不全看）；第85节、第86节、第87节","skill":"听力：10–20题；复盘拼写、复数和同义替换","speaking":"口语：Part 3 教育：2–3问，解释与例证","minutes":"55","lessons":[85,86,87],"type":"study"},{"date":"2027-07-09","mm":"07","dd":"09","wd":"周五","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"二轮回忆15分钟（不全看）；第88节、第89节、第90节","skill":"写作：Task 1限时20分钟并自查；隔周改Task 2","speaking":"口语：Part 2 城市生活：2分钟录音，修正后复述","minutes":"55","lessons":[88,89,90],"type":"study"},{"date":"2027-07-10","mm":"07","dd":"10","wd":"周六","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"10分钟周复盘；第98节","skill":"阅读：完整40题60分钟，次日复盘","speaking":"口语：15分钟模拟（运动），录音并重述","minutes":"85","lessons":[98],"type":"study"},{"date":"2027-07-11","mm":"07","dd":"11","wd":"周日","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"10分钟卡片复习/补漏；第96节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[96],"type":"study"},{"date":"2027-07-12","mm":"07","dd":"12","wd":"周一","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"二轮回忆15分钟（不全看）；第91节、第92节、第93节","skill":"听力：Part 3/4，10题限时，分析干扰选项","speaking":"口语：Part 2 食物：2分钟录音，修正后复述","minutes":"55","lessons":[91,92,93],"type":"study"},{"date":"2027-07-13","mm":"07","dd":"13","wd":"周二","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"二轮回忆15分钟（不全看）；第94节、第95节、第96节","skill":"阅读：Passage 2/3，约20分钟一篇，记录耗时","speaking":"口语：Part 3 旅行：2–3问，解释与例证","minutes":"55","lessons":[94,95,96],"type":"study"},{"date":"2027-07-14","mm":"07","dd":"14","wd":"周三","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"二轮回忆15分钟（不全看）；第97节、第98节、第99节","skill":"写作：Task 2限时写主体段，检查论证与语法","speaking":"口语：Part 2 互联网：2分钟录音，修正后复述","minutes":"55","lessons":[97,98,99],"type":"study"},{"date":"2027-07-15","mm":"07","dd":"15","wd":"周四","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"二轮回忆15分钟（不全看）；第100节","skill":"听力：10–20题；复盘拼写、复数和同义替换","speaking":"口语：Part 3 工作与职业：2–3问，解释与例证","minutes":"55","lessons":[100],"type":"study"},{"date":"2027-07-16","mm":"07","dd":"16","wd":"周五","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"错词复盘10–15分钟；第79节","skill":"写作：Task 1限时20分钟并自查；隔周改Task 2","speaking":"口语：Part 2 文化：2分钟录音，修正后复述","minutes":"55","lessons":[79],"type":"study"},{"date":"2027-07-17","mm":"07","dd":"17","wd":"周六","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"10分钟周复盘；第98节","skill":"写作：Task 2限时40分钟，15分钟修改","speaking":"口语：15分钟模拟（交通），录音并重述","minutes":"80","lessons":[98],"type":"study"},{"date":"2027-07-18","mm":"07","dd":"18","wd":"周日","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"10分钟卡片复习/补漏；第96节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[96],"type":"study"},{"date":"2027-07-19","mm":"07","dd":"19","wd":"周一","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"错词复盘10–15分钟；第100节","skill":"听力：Part 3/4，10题限时，分析干扰选项","speaking":"口语：Part 2 科技：2分钟录音，修正后复述","minutes":"55","lessons":[100],"type":"study"},{"date":"2027-07-20","mm":"07","dd":"20","wd":"周二","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"错词复盘10–15分钟；第37节","skill":"阅读：Passage 2/3，约20分钟一篇，记录耗时","speaking":"口语：Part 3 运动：2–3问，解释与例证","minutes":"55","lessons":[37],"type":"study"},{"date":"2027-07-21","mm":"07","dd":"21","wd":"周三","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"错词复盘10–15分钟；第44节","skill":"写作：Task 2限时写主体段，检查论证与语法","speaking":"口语：Part 2 环境：2分钟录音，修正后复述","minutes":"55","lessons":[44],"type":"study"},{"date":"2027-07-22","mm":"07","dd":"22","wd":"周四","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"错词复盘10–15分钟；第51节","skill":"听力：10–20题；复盘拼写、复数和同义替换","speaking":"口语：Part 3 健康：2–3问，解释与例证","minutes":"55","lessons":[51],"type":"study"},{"date":"2027-07-23","mm":"07","dd":"23","wd":"周五","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"错词复盘10–15分钟；第58节","skill":"写作：Task 1限时20分钟并自查；隔周改Task 2","speaking":"口语：Part 2 学习新技能：2分钟录音，修正后复述","minutes":"55","lessons":[58],"type":"study"},{"date":"2027-07-24","mm":"07","dd":"24","wd":"周六","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"不加新词","skill":"模考：完整L/R/W：约150分钟不中断；如无整段时间分两天并注明；不重复计分旧卷","speaking":"口语：15分钟模拟Part 1–3","minutes":"165","lessons":[],"type":"study"},{"date":"2027-07-25","mm":"07","dd":"25","wd":"周日","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"10分钟卡片复习/补漏；第96节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[96],"type":"study"},{"date":"2027-07-26","mm":"07","dd":"26","wd":"周一","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"复习错词（10–15分钟）；第56节","skill":"听力：Part 3/4，10题限时，分析干扰选项","speaking":"口语：Part 2 图书与电影：2分钟录音，修正后复述","minutes":"55","lessons":[56],"type":"study"},{"date":"2027-07-27","mm":"07","dd":"27","wd":"周二","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"复习错词（10–15分钟）；第57节","skill":"阅读：Passage 2/3，约20分钟一篇，记录耗时","speaking":"口语：Part 3 交通：2–3问，解释与例证","minutes":"55","lessons":[57],"type":"study"},{"date":"2027-07-28","mm":"07","dd":"28","wd":"周三","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"复习错词（10–15分钟）；第58节","skill":"写作：Task 2限时写主体段，检查论证与语法","speaking":"口语：Part 2 教育：2分钟录音，修正后复述","minutes":"55","lessons":[58],"type":"study"},{"date":"2027-07-29","mm":"07","dd":"29","wd":"周四","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"复习错词（10–15分钟）；第59节","skill":"听力：10–20题；复盘拼写、复数和同义替换","speaking":"口语：Part 3 城市生活：2–3问，解释与例证","minutes":"55","lessons":[59],"type":"study"},{"date":"2027-07-30","mm":"07","dd":"30","wd":"周五","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"复习错词（10–15分钟）；第60节","skill":"写作：Task 1限时20分钟并自查；隔周改Task 2","speaking":"口语：Part 2 公共服务：2分钟录音，修正后复述","minutes":"55","lessons":[60],"type":"study"},{"date":"2027-07-31","mm":"07","dd":"31","wd":"周六","phase":"2027年07月 ｜第二遍 70–100 节","vocab":"10分钟周复盘；第98节","skill":"阅读：完整40题60分钟，次日复盘","speaking":"口语：15分钟模拟（环境），录音并重述","minutes":"85","lessons":[98],"type":"study"},{"date":"2027-08-01","mm":"08","dd":"01","wd":"周日","phase":"2027年08月 ｜复习与限时","vocab":"10分钟卡片复习/补漏；第96节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[96],"type":"study"},{"date":"2027-08-02","mm":"08","dd":"02","wd":"周一","phase":"2027年08月 ｜复习与限时","vocab":"复习错词（10–15分钟）；第61节","skill":"听力：薄弱Part 10题限时，精听错题","speaking":"口语：Part 2 旅行：2分钟录音，修正后复述","minutes":"55","lessons":[61],"type":"study"},{"date":"2027-08-03","mm":"08","dd":"03","wd":"周二","phase":"2027年08月 ｜复习与限时","vocab":"复习错词（10–15分钟）；第62节","skill":"阅读：陌生Passage限时，复盘错题","speaking":"口语：Part 3 互联网：2–3问，解释与例证","minutes":"55","lessons":[62],"type":"study"},{"date":"2027-08-04","mm":"08","dd":"04","wd":"周三","phase":"2027年08月 ｜复习与限时","vocab":"复习错词（10–15分钟）；第63节","skill":"写作：Task 2提纲+主体段或Task 1限时20分钟","speaking":"口语：Part 2 工作与职业：2分钟录音，修正后复述","minutes":"55","lessons":[63],"type":"study"},{"date":"2027-08-05","mm":"08","dd":"05","wd":"周四","phase":"2027年08月 ｜复习与限时","vocab":"复习错词（10–15分钟）；第64节","skill":"听力：一组10–20题，集中检查错因","speaking":"口语：Part 3 文化：2–3问，解释与例证","minutes":"55","lessons":[64],"type":"study"},{"date":"2027-08-06","mm":"08","dd":"06","wd":"周五","phase":"2027年08月 ｜复习与限时","vocab":"复习错词（10–15分钟）；第65节","skill":"写作：限时一道Task 1或改一篇Task 2","speaking":"口语：Part 2 购物：2分钟录音，修正后复述","minutes":"55","lessons":[65],"type":"study"},{"date":"2027-08-07","mm":"08","dd":"07","wd":"周六","phase":"2027年08月 ｜复习与限时","vocab":"不加新词","skill":"模考：完整L/R/W：约150分钟不中断；如无整段时间分两天并注明；不重复计分旧卷","speaking":"口语：15分钟模拟Part 1–3","minutes":"165","lessons":[],"type":"study"},{"date":"2027-08-08","mm":"08","dd":"08","wd":"周日","phase":"2027年08月 ｜复习与限时","vocab":"10分钟卡片复习/补漏；第96节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[96],"type":"study"},{"date":"2027-08-09","mm":"08","dd":"09","wd":"周一","phase":"2027年08月 ｜复习与限时","vocab":"复习错词（10–15分钟）；第66节","skill":"听力：薄弱Part 10题限时，精听错题","speaking":"口语：Part 2 运动：2分钟录音，修正后复述","minutes":"55","lessons":[66],"type":"study"},{"date":"2027-08-10","mm":"08","dd":"10","wd":"周二","phase":"2027年08月 ｜复习与限时","vocab":"复习错词（10–15分钟）；第67节","skill":"阅读：陌生Passage限时，复盘错题","speaking":"口语：Part 3 环境：2–3问，解释与例证","minutes":"55","lessons":[67],"type":"study"},{"date":"2027-08-11","mm":"08","dd":"11","wd":"周三","phase":"2027年08月 ｜复习与限时","vocab":"复习错词（10–15分钟）；第68节","skill":"写作：Task 2提纲+主体段或Task 1限时20分钟","speaking":"口语：Part 2 健康：2分钟录音，修正后复述","minutes":"55","lessons":[68],"type":"study"},{"date":"2027-08-12","mm":"08","dd":"12","wd":"周四","phase":"2027年08月 ｜复习与限时","vocab":"复习错词（10–15分钟）；第69节","skill":"听力：一组10–20题，集中检查错因","speaking":"口语：Part 3 学习新技能：2–3问，解释与例证","minutes":"55","lessons":[69],"type":"study"},{"date":"2027-08-13","mm":"08","dd":"13","wd":"周五","phase":"2027年08月 ｜复习与限时","vocab":"复习错词（10–15分钟）；第70节","skill":"写作：限时一道Task 1或改一篇Task 2","speaking":"口语：Part 2 未来计划：2分钟录音，修正后复述","minutes":"55","lessons":[70],"type":"study"},{"date":"2027-08-14","mm":"08","dd":"14","wd":"周六","phase":"2027年08月 ｜复习与限时","vocab":"不加新词","skill":"模考：完整L/R/W：约150分钟不中断；如无整段时间分两天并注明；不重复计分旧卷","speaking":"口语：15分钟模拟Part 1–3","minutes":"165","lessons":[],"type":"study"},{"date":"2027-08-15","mm":"08","dd":"15","wd":"周日","phase":"2027年08月 ｜复习与限时","vocab":"10分钟卡片复习/补漏；第96节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[96],"type":"study"},{"date":"2027-08-16","mm":"08","dd":"16","wd":"周一","phase":"2027年08月 ｜复习与限时","vocab":"复习错词（10–15分钟）；第71节","skill":"听力：薄弱Part 10题限时，精听错题","speaking":"口语：Part 2 交通：2分钟录音，修正后复述","minutes":"55","lessons":[71],"type":"study"},{"date":"2027-08-17","mm":"08","dd":"17","wd":"周二","phase":"2027年08月 ｜复习与限时","vocab":"复习错词（10–15分钟）；第72节","skill":"阅读：陌生Passage限时，复盘错题","speaking":"口语：Part 3 教育：2–3问，解释与例证","minutes":"55","lessons":[72],"type":"study"},{"date":"2027-08-18","mm":"08","dd":"18","wd":"周三","phase":"2027年08月 ｜复习与限时","vocab":"复习错词（10–15分钟）；第73节","skill":"写作：Task 2提纲+主体段或Task 1限时20分钟","speaking":"口语：Part 2 城市生活：2分钟录音，修正后复述","minutes":"55","lessons":[73],"type":"study"},{"date":"2027-08-19","mm":"08","dd":"19","wd":"周四","phase":"2027年08月 ｜复习与限时","vocab":"复习错词（10–15分钟）；第74节","skill":"听力：一组10–20题，集中检查错因","speaking":"口语：Part 3 公共服务：2–3问，解释与例证","minutes":"55","lessons":[74],"type":"study"},{"date":"2027-08-20","mm":"08","dd":"20","wd":"周五","phase":"2027年08月 ｜复习与限时","vocab":"复习错词，不看新课；第99节","skill":"查看考试安排、证件与考场要求；早睡","speaking":"5分钟自然自述","minutes":"20","lessons":[99],"type":"study"},{"date":"2027-08-21","mm":"08","dd":"21","wd":"周六","phase":"2027年08月 ｜复习与限时","vocab":"不学新课","skill":"预留考试日（暂定，未报名）","speaking":"按实际口语预约","minutes":"考试日","lessons":[],"type":"exam"},{"date":"2027-08-22","mm":"08","dd":"22","wd":"周日","phase":"2027年08月 ｜复习与限时","vocab":"休息","skill":"只记下考试感受，等正式成绩","speaking":"可休息","minutes":"0","lessons":[],"type":"rest"},{"date":"2027-08-23","mm":"08","dd":"23","wd":"周一","phase":"2027年08月 ｜复习与限时","vocab":"复习错词（10–15分钟）；第76节","skill":"听力：Part 3/4，10题限时，分析干扰选项","speaking":"口语：Part 2 互联网：2分钟录音，修正后复述","minutes":"55","lessons":[76],"type":"study"},{"date":"2027-08-24","mm":"08","dd":"24","wd":"周二","phase":"2027年08月 ｜复习与限时","vocab":"复习错词（10–15分钟）；第77节","skill":"阅读：Passage 2/3，约20分钟一篇，记录耗时","speaking":"口语：Part 3 工作与职业：2–3问，解释与例证","minutes":"55","lessons":[77],"type":"study"},{"date":"2027-08-25","mm":"08","dd":"25","wd":"周三","phase":"2027年08月 ｜复习与限时","vocab":"复习错词（10–15分钟）；第78节","skill":"写作：Task 2限时写主体段，检查论证与语法","speaking":"口语：Part 2 文化：2分钟录音，修正后复述","minutes":"55","lessons":[78],"type":"study"},{"date":"2027-08-26","mm":"08","dd":"26","wd":"周四","phase":"2027年08月 ｜复习与限时","vocab":"复习错词（10–15分钟）；第79节","skill":"听力：10–20题；复盘拼写、复数和同义替换","speaking":"口语：Part 3 购物：2–3问，解释与例证","minutes":"55","lessons":[79],"type":"study"},{"date":"2027-08-27","mm":"08","dd":"27","wd":"周五","phase":"2027年08月 ｜复习与限时","vocab":"复习错词（10–15分钟）；第80节","skill":"写作：Task 1限时20分钟并自查；隔周改Task 2","speaking":"口语：Part 2 科研项目：2分钟录音，修正后复述","minutes":"55","lessons":[80],"type":"study"},{"date":"2027-08-28","mm":"08","dd":"28","wd":"周六","phase":"2027年08月 ｜复习与限时","vocab":"10分钟周复盘；第98节","skill":"写作：Task 2限时40分钟，15分钟修改","speaking":"口语：15分钟模拟（城市生活），录音并重述","minutes":"80","lessons":[98],"type":"study"},{"date":"2027-08-29","mm":"08","dd":"29","wd":"周日","phase":"2027年08月 ｜复习与限时","vocab":"10分钟卡片复习/补漏；第96节","skill":"整理本周错题；科研忙可休息","speaking":"5分钟自由说，可选","minutes":"15","lessons":[96],"type":"study"},{"date":"2027-08-30","mm":"08","dd":"30","wd":"周一","phase":"2027年08月 ｜复习与限时","vocab":"复习错词（10–15分钟）；第81节","skill":"听力：Part 3/4，10题限时，分析干扰选项","speaking":"口语：Part 2 环境：2分钟录音，修正后复述","minutes":"55","lessons":[81],"type":"study"},{"date":"2027-08-31","mm":"08","dd":"31","wd":"周二","phase":"2027年08月 ｜复习与限时","vocab":"复习错词（10–15分钟）；第82节","skill":"阅读：Passage 2/3，约20分钟一篇，记录耗时","speaking":"口语：Part 3 健康：2–3问，解释与例证","minutes":"55","lessons":[82],"type":"study"}]};
+  var VIDEOS = DATA.videos, DAYS = DATA.days;
+  var BYDATE = {}, VBYN = {};
+  DAYS.forEach(function (d, i) { d.n = i + 1; BYDATE[d.date] = d; });
+  VIDEOS.forEach(function (v) { VBYN[v.n] = v; });
+  var KEY = 'liuxiaoyan-action:ielts-plan:v1';
+  var TKEY = 'liuxiaoyan-action:ielts-plan:theme';
+  var START = DAYS[0].date, END = DAYS[DAYS.length - 1].date;
+  var EXAM1 = '2027-04-17', EXAM2 = '2027-08-21';
+  var state = load();
+  var monthFilter = 'all', statusFilter = 'all';
+  var FALLBACK_PROMPT = '请担任雅思学术类口语练习考官，按照今日表格的 Part 和主题逐题问我，等我回答完再继续；最后按流利连贯、词汇、语法、发音四项给具体建议，挑出最重要的三处并让我重新作答。不要把你的预估分数当作正式成绩。';
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $all(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function todayStr() { var t = new Date(); return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function toUTC(dateStr) { var p = dateStr.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
+  function diffDays(a, b) { return Math.round((toUTC(b) - toUTC(a)) / 86400000); }
+  function load() {
+    try { var raw = localStorage.getItem(KEY); var o = raw ? JSON.parse(raw) : {}; var out = {}; Object.keys(o || {}).forEach(function (k) { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && (o[k] === 'done' || o[k] === 'fallback')) out[k] = o[k]; }); return out; } catch (e) { return {}; }
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function toast(msg) { var t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 2200); }
+
+  /* ---------- markup builders ---------- */
+  function lessonLink(n) {
+    var v = VBYN[n]; if (!v) return '第' + n + '节';
+    var title = '第' + n + '节 · ' + v.title + ' · ' + v.dur;
+    return '<a class="lesson" href="' + esc(v.url) + '" target="_blank" rel="noopener" title="' + esc(title) + '">第' + n + '节<span class="dur">' + esc(v.dur) + '</span></a>';
+  }
+  function vocabHtml(d) {
+    var text = d.vocab || '';
+    // 去掉末尾与正文重复的「：第N节」（如「新学第1节（20–25分钟）：第1节」）
+    text = text.replace(/[：:]\s*第(\d+)节\s*$/, function (m, n) {
+      var before = text.slice(0, text.lastIndexOf(m));
+      return (d.lessons.length === 1 && Number(n) === d.lessons[0] && /第\d+节/.test(before)) ? '' : m;
+    });
+    return esc(text).replace(/第(\d+)节/g, function (m, n) { return VBYN[Number(n)] ? lessonLink(Number(n)) : m; });
+  }
+  function taskRows(d) {
+    var h = '';
+    h += '<div class="task t-vocab"><span class="tag tag-v">词</span><div class="tt">' + vocabHtml(d) + '</div></div>';
+    h += '<div class="task t-skill"><span class="tag tag-l">听读写</span><div class="tt">' + esc(d.skill) + '</div></div>';
+    h += '<div class="task t-speak"><span class="tag tag-s">说</span><div class="tt">' + esc(d.speaking) + '</div></div>';
+    return h;
+  }
+  function minsLabel(d) {
+    if (d.type === 'exam') return '考试日 · 暂定';
+    if (d.minutes === '0') return '休息';
+    if (d.minutes === '165') return '模考日 · 约 165 分钟';
+    return '约 ' + d.minutes + ' 分钟';
+  }
+  function statusButtons(date) {
+    return '<div class="st-group" role="group" aria-label="打卡状态">' +
+      '<button type="button" class="st-btn" data-act="status" data-date="' + date + '" data-status="done" aria-pressed="false">完成</button>' +
+      '<button type="button" class="st-btn" data-act="status" data-date="' + date + '" data-status="fallback" aria-pressed="false">保底</button>' +
+      '<button type="button" class="st-btn" data-act="status" data-date="' + date + '" data-status="undone" aria-pressed="false">未完成</button>' +
+      '</div>';
+  }
+  function monthLabel(phase, mm, year) { return year + '年' + Number(mm) + '月'; }
+  function phaseName(d) { var p = (d.phase || '').split(/[｜|]/); return (p[1] || '').trim(); }
+
+  function buildTimeline() {
+    var html = '', curMm = null, open = false;
+    DAYS.forEach(function (d, i) {
+      if (d.mm !== curMm) {
+        if (open) html += '</div></section>';
+        curMm = d.mm; open = true;
+        var year = d.date.slice(0, 4);
+        var count = DAYS.filter(function (x) { return x.mm === d.mm; }).length;
+        html += '<section class="month" data-month="' + d.mm + '">' +
+          '<h2 class="month-title" id="m-' + year + '-' + d.mm + '"><span class="mt">' + monthLabel(d.phase, d.mm, year) + '</span><span class="ms">' + esc(phaseName(d)) + '</span><span class="mc" data-month-count="' + d.mm + '">0 / ' + count + '</span></h2><div class="days">';
+      }
+      var cls = 'day' + (d.type === 'exam' ? ' is-exam' : '') + (d.type === 'rest' ? ' is-rest' : '');
+      html += '<article class="' + cls + '" id="d-' + d.date + '" data-date="' + d.date + '" data-month="' + d.mm + '">' +
+        '<div class="day-side"><div class="day-md">' + d.mm + '-' + d.dd + '</div><div class="day-wd">' + d.wd + '</div><div class="day-no">第 ' + (i + 1) + ' 天</div></div>' +
+        '<div class="day-main"><div class="day-top"><span class="mins">' + minsLabel(d) + '</span>' + (d.type === 'exam' ? '<span class="badge-inline badge-exam">考试日 · 暂定未报名</span>' : '') + (d.type === 'rest' ? '<span class="badge-inline badge-rest">休息日</span>' : '') + '</div>' + taskRows(d) + '</div>' +
+        '<div class="day-act">' + statusButtons(d.date) + '</div>' +
+        '</article>';
+    });
+    if (open) html += '</div></section>';
+    $('#timeline').innerHTML = html;
+  }
+
+  function buildMonthChips() {
+    var months = []; DAYS.forEach(function (d) { if (months.indexOf(d.mm) < 0) months.push(d.mm); });
+    var h = '<button type="button" class="chip active" data-act="filter-month" data-month="all">全部 <small>' + DAYS.length + ' 天</small></button>';
+    months.forEach(function (mm) {
+      var first = DAYS.find(function (d) { return d.mm === mm; });
+      h += '<button type="button" class="chip" data-act="filter-month" data-month="' + mm + '">' + Number(mm) + ' 月 <small data-month-chip="' + mm + '">0/' + DAYS.filter(function (d) { return d.mm === mm; }).length + '</small></button>';
+    });
+    $('#month-chips').innerHTML = h;
+  }
+
+  function renderToday() {
+    var el = $('#today-card'), today = todayStr();
+    var html = '';
+    if (today < START) {
+      var d0 = DAYS[0], n = diffDays(today, START);
+      html = '<div class="today-head"><span class="today-badge">开营倒计时</span><h2>还有 ' + n + ' 天开始</h2><span class="today-phase">' + esc(phaseName(d0)) + '</span></div>' +
+        '<div class="today-sub">计划从 ' + START + ' 开始。先预览第 1 天，也可以提前开始打勾。</div>' +
+        '<div class="tasks">' + taskRows(d0) + '</div>' +
+        '<div class="today-foot"><div class="guard">提前看看：第 1 天 · ' + d0.mm + '-' + d0.dd + ' ' + d0.wd + ' · ' + minsLabel(d0) + '。不用抢跑，开营后按表走就好。</div>' + statusButtons(d0.date) + '</div>';
+      el.classList.add('is-preview');
+    } else if (today > END) {
+      html = '<div class="today-head"><span class="today-badge">计划已结束</span><h2>250 天走完了</h2></div>' +
+        '<div class="today-sub">计划覆盖到 ' + END + '。下面可以回顾全部记录，或导出备份留档。</div>' +
+        '<div class="today-foot"><div class="guard">等出分、总结；如果已达到目标可以结束。也可以按自己的实际情况继续复盘。</div><button type="button" class="btn-ghost solid" data-act="goto-end">看最后一天</button></div>';
+      el.classList.add('is-preview');
+    } else {
+      var d = BYDATE[today];
+      html = '<div class="today-head"><span class="today-badge">今天</span><h2>' + Number(d.mm) + ' 月 ' + Number(d.dd) + ' 日 · ' + d.wd + '</h2><span class="today-phase">第 ' + d.n + ' / 250 天 · ' + esc(phaseName(d)) + '</span></div>' +
+        '<div class="today-sub">今日预计用时 ' + minsLabel(d).replace('约 ', '') + '。' + (d.type === 'exam' ? '考试日，按实际口语预约。' : d.type === 'rest' ? '休息日，可以完全休息。' : '') + '</div>' +
+        '<div class="tasks">' + taskRows(d) + '</div>' +
+        '<div class="today-foot"><div class="guard"><b>只有 20 分钟？</b>做保底版：10 分钟词汇复习（或新课前半段）＋ 5 分钟听力错句 ＋ 5–10 分钟口语；其余任务周末补一项，别堆到第二天。</div>' + statusButtons(d.date) + '</div>';
+      el.classList.remove('is-preview');
+    }
+    el.innerHTML = html;
+  }
+
+  function updateCountdowns() {
+    var today = todayStr();
+    [[EXAM1, '#cd1-num', '#cd1-unit', '#cd-exam1'], [EXAM2, '#cd2-num', '#cd2-unit', '#cd-exam2']].forEach(function (t) {
+      var n = diffDays(today, t[0]), numEl = $(t[1]), unitEl = $(t[2]), card = $(t[3]);
+      if (n > 0) { numEl.textContent = n; unitEl.textContent = '天后'; }
+      else if (n === 0) { numEl.textContent = '今天'; unitEl.textContent = '考试日'; card.classList.add('done'); }
+      else { numEl.textContent = Math.abs(n); unitEl.textContent = '天前已考'; card.classList.add('done'); }
+    });
+    var pd = $('#prog-day');
+    if (today < START) pd.textContent = '距开营 ' + diffDays(today, START) + ' 天';
+    else if (today > END) pd.textContent = '250 / 250 天 · 已结束';
+    else pd.textContent = '第 ' + BYDATE[today].n + ' / 250 天';
+  }
+
+  /* ---------- state-driven refresh ---------- */
+  function counts() {
+    var done = 0, fb = 0;
+    DAYS.forEach(function (d) { var s = state[d.date]; if (s === 'done') done++; else if (s === 'fallback') fb++; });
+    return { done: done, fb: fb, todo: DAYS.length - done - fb };
+  }
+  function currentStreak() {
+    var today = todayStr(), idx = -1;
+    for (var i = 0; i < DAYS.length; i++) { if (DAYS[i].date <= today) idx = i; else break; }
+    if (idx < 0) return 0;
+    if (DAYS[idx].date === today && !state[today]) idx--;
+    var n = 0; for (; idx >= 0; idx--) { if (state[DAYS[idx].date]) n++; else break; }
+    return n;
+  }
+  function refreshStatus() {
+    $all('[data-act="status"]').forEach(function (b) {
+      var d = b.getAttribute('data-date'), s = b.getAttribute('data-status');
+      var active = s === 'undone' ? !state[d] : state[d] === s;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    $all('.day').forEach(function (el) {
+      var d = el.getAttribute('data-date'), s = state[d];
+      el.classList.toggle('st-done', s === 'done');
+      el.classList.toggle('st-fallback', s === 'fallback');
+      el.classList.toggle('is-today', d === todayStr());
+      // 今天徽标（只加一次）
+      var top = el.querySelector('.day-top');
+      if (d === todayStr() && top && !top.querySelector('.badge-today')) {
+        var b = document.createElement('span'); b.className = 'badge-inline badge-today'; b.textContent = '今天';
+        top.insertBefore(b, top.firstChild);
+      }
+    });
+  }
+  function refreshStats() {
+    var c = counts(), total = DAYS.length;
+    $('#stat-done').textContent = c.done; $('#stat-fb').textContent = c.fb; $('#stat-todo').textContent = c.todo;
+    var pct = Math.round((c.done + c.fb) / total * 100);
+    $('#prog-rate').textContent = '已打卡 ' + pct + '%';
+    $('#pb-done').style.width = (c.done / total * 100).toFixed(3) + '%';
+    $('#pb-fb').style.width = (c.fb / total * 100).toFixed(3) + '%';
+    $('#stat-streak').textContent = currentStreak();
+    $all('[data-month-chip]').forEach(function (el) {
+      var mm = el.getAttribute('data-month-chip'), tot = 0, got = 0;
+      DAYS.forEach(function (d) { if (d.mm === mm) { tot++; if (state[d.date]) got++; } });
+      el.textContent = got + '/' + tot;
+      var mc = $('.mc[data-month-count="' + mm + '"]'); if (mc) mc.textContent = '已打卡 ' + got + ' / ' + tot;
+    });
+  }
+  function applyFilters() {
+    var any = false;
+    $all('.day').forEach(function (el) {
+      var d = el.getAttribute('data-date'), mm = el.getAttribute('data-month'), s = state[d];
+      var okM = monthFilter === 'all' || mm === monthFilter;
+      var okS = statusFilter === 'all' || (statusFilter === 'none' ? !s : s === statusFilter);
+      var show = okM && okS;
+      el.classList.toggle('hidden', !show);
+      if (show) any = true;
+    });
+    $all('.month').forEach(function (sec) {
+      var vis = $all('.day:not(.hidden)', sec).length;
+      sec.classList.toggle('hidden', vis === 0);
+    });
+    $('#empty').hidden = any;
+  }
+  function refreshAll() { refreshStatus(); refreshStats(); applyFilters(); }
+
+  /* ---------- actions ---------- */
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-act');
+    if (act === 'status') {
+      var date = el.getAttribute('data-date'), s = el.getAttribute('data-status');
+      if (s === 'undone') { delete state[date]; }
+      else if (state[date] === s) { delete state[date]; } // 再点一次取消
+      else { state[date] = s; }
+      save(); refreshAll();
+    } else if (act === 'filter-month') {
+      monthFilter = el.getAttribute('data-month');
+      $all('#month-chips .chip').forEach(function (c) { c.classList.toggle('active', c === el); });
+      applyFilters();
+      if (monthFilter !== 'all') { var tl = $('#timeline'); if (tl) tl.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (act === 'filter-status') {
+      statusFilter = el.getAttribute('data-filter');
+      $all('#status-seg button').forEach(function (b) { b.classList.toggle('active', b === el); });
+      applyFilters();
+    } else if (act === 'today') {
+      monthFilter = 'all'; statusFilter = 'all';
+      $all('#month-chips .chip').forEach(function (c) { c.classList.toggle('active', c.getAttribute('data-month') === 'all'); });
+      $all('#status-seg button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-filter') === 'all'); });
+      applyFilters();
+      var t = todayStr(), target = (t >= START && t <= END) ? $('#d-' + t) : $('#today-card');
+      if (t > END) target = $('#d-' + END);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else if (act === 'goto-end') {
+      var last = $('#d-' + END); if (last) { monthFilter = 'all'; $all('#month-chips .chip').forEach(function (c) { c.classList.toggle('active', c.getAttribute('data-month') === 'all'); }); applyFilters(); last.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    } else if (act === 'theme') {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(cur); try { localStorage.setItem(TKEY, cur); } catch (err) {}
+    } else if (act === 'copy-prompt') {
+      copyPrompt();
+    } else if (act === 'export') {
+      exportData();
+    } else if (act === 'import') {
+      $('#import-file').click();
+    } else if (act === 'reset') {
+      if (window.confirm('确定清空本机所有打卡记录？此操作不能撤销，建议先导出备份。')) { state = {}; save(); refreshAll(); toast('已清空本机打卡记录'); }
+    }
+  });
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    var b = $('#theme-btn'); if (b) b.textContent = theme === 'dark' ? '☀ 浅色' : '☾ 深色';
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy') ? resolve() : reject(new Error('copy failed')); } catch (err) { reject(err); } finally { document.body.removeChild(ta); }
+    });
+  }
+  function copyPrompt() {
+    var today = todayStr(), d = BYDATE[today], prefix = '';
+    if (d) prefix = '今日（' + d.date + ' ' + d.wd + '）口语任务：' + d.speaking.replace(/^口语[：:]\s*/, '') + '\n\n';
+    copyText(prefix + FALLBACK_PROMPT).then(function () { toast('已复制口语模拟提示词'); }, function () { toast('复制失败，请手动选择文本复制'); });
+  }
+  function exportData() {
+    var payload = { app: 'liuxiaoyan-action', kind: 'ielts-plan-2027', version: 1, exportedAt: new Date().toISOString(), records: state };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ielts-plan-2027-' + todayStr() + '.json';
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    toast('已导出 ' + Object.keys(state).length + ' 条打卡记录');
+  }
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'import-file') {
+      var file = e.target.files && e.target.files[0]; if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var obj = JSON.parse(reader.result), rec = obj && obj.records ? obj.records : obj, n = 0;
+          if (!rec || typeof rec !== 'object') throw new Error('bad');
+          Object.keys(rec).forEach(function (k) { if (BYDATE[k] && (rec[k] === 'done' || rec[k] === 'fallback')) { state[k] = rec[k]; n++; } });
+          if (!n) { toast('文件里没有可导入的打卡记录'); return; }
+          save(); refreshAll(); toast('已导入 ' + n + ' 条打卡记录');
+        } catch (err) { toast('导入失败：不是有效的备份文件'); }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+  });
+
+  /* ---------- init ---------- */
+  (function initTheme() {
+    var saved = null; try { saved = localStorage.getItem(TKEY); } catch (e) {}
+    var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(saved === 'dark' || saved === 'light' ? saved : (sysDark ? 'dark' : 'light'));
+  })();
+  buildMonthChips();
+  buildTimeline();
+  renderToday();
+  updateCountdowns();
+  refreshAll();
+})();
+</script>
+</body>
+</html>
