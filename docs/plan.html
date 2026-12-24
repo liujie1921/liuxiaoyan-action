@@ -58,6 +58,7 @@ h1{font-family:var(--serif);font-weight:700;font-size:clamp(26px,4.2vw,40px);lin
 .cd{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
 .cd::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:var(--accent-soft);opacity:.55;pointer-events:none}
 .cd.exam2::after{background:var(--warm-soft)}
+.cd > *{position:relative;z-index:1}
 .cd-k{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.08em;color:var(--ink-3);font-weight:600}
 .cd-k i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent)}
 .cd.exam2 .cd-k i{background:var(--warm)}
@@ -67,7 +68,7 @@ h1{font-family:var(--serif);font-weight:700;font-size:clamp(26px,4.2vw,40px);lin
 .cd-num span{font-size:13px;color:var(--ink-2)}
 .cd-goal{font-size:13px;color:var(--ink-2);margin-top:4px;position:relative;z-index:1}
 .cd-goal b{color:var(--ink);font-size:15px}
-.cd-goal .muted{color:var(--ink-3);font-size:12px}
+.cd-goal .muted{display:inline-block;color:var(--red);background:var(--red-soft);border-radius:6px;padding:1px 6px;font-size:12px;font-weight:700}
 .cd.done .cd-num b{font-size:30px}
 .cd-prog{margin-top:12px}
 .cd-prog .p-label{font-size:13px;color:var(--ink-2);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -103,6 +104,7 @@ h1{font-family:var(--serif);font-weight:700;font-size:clamp(26px,4.2vw,40px);lin
 .tag-s{background:var(--warm-soft);color:var(--warm)}
 .task .tt{flex:1;min-width:0;color:var(--ink);line-height:1.6;word-break:break-word}
 .task.t-speak .tt{color:var(--ink)}
+.practice-link{font-size:12px;white-space:nowrap;text-decoration:underline;text-underline-offset:2px}
 .day.is-rest .task .tt{color:var(--ink-3)}
 .lesson{display:inline-flex;align-items:baseline;gap:4px;padding:1px 8px 1px 9px;margin:0 1px;border-radius:999px;background:var(--accent-soft);color:var(--accent);border:1px solid transparent;font-weight:600;font-size:13px;line-height:1.55;white-space:nowrap;transition:border-color .15s, background .15s}
 .lesson:hover{text-decoration:none;border-color:var(--accent);background:var(--surface)}
@@ -283,8 +285,8 @@ footer a{color:var(--ink-2)}
 <div class="wrap top">
   <div class="top-row">
     <div class="brand">
-      <div class="eyebrow">IELTS Academic · 250 天 · 2027</div>
-      <h1>2027 雅思 6.5 备考计划</h1>
+      <div class="eyebrow">雅思学术类 · 250 天 · 2027</div>
+      <h1>2027 雅思 6.5 备考计划｜250 天每日打卡表</h1>
       <p class="sub">2026 年 12 月 25 日 → 2027 年 8 月 31 日 · 4 月首考目标 6.0，8 月二考目标 6.5 · 每天一点，和科研、申博并行</p>
       <div class="top-nav">
         <a href="#timeline">每日打卡</a>
@@ -306,13 +308,13 @@ footer a{color:var(--ink-2)}
       <div class="cd-k"><i></i>首考 · 目标 6.0</div>
       <div class="cd-date">2027-04-17 · 周六</div>
       <div class="cd-num"><b id="cd1-num">—</b><span id="cd1-unit">天后</span></div>
-      <div class="cd-goal">参考分项 <b>L6.5 · R6.5 · W5.5 · S5.5</b> <span class="muted">· 暂定未报名</span></div>
+      <div class="cd-goal">参考分项 <b>L6.5 · R6.5 · W5.5 · S5.5</b> <span class="muted">暂定未报名</span></div>
     </div>
     <div class="cd exam2" id="cd-exam2">
       <div class="cd-k"><i></i>二考 · 目标 6.5</div>
       <div class="cd-date">2027-08-21 · 周六</div>
       <div class="cd-num"><b id="cd2-num">—</b><span id="cd2-unit">天后</span></div>
-      <div class="cd-goal">参考分项 <b>L7 · R7 · W6 · S6</b> <span class="muted">· 暂定未报名</span></div>
+      <div class="cd-goal">参考分项 <b>L7 · R7 · W6 · S6</b> <span class="muted">暂定未报名</span></div>
     </div>
     <div class="cd prog" id="cd-prog">
       <div class="cd-k"><i></i>计划进度</div>
@@ -341,7 +343,7 @@ footer a{color:var(--ink-2)}
         <div class="rule"><div class="rh"><b>特别忙的一天 · 保底</b><span>20–25 分钟</span></div><p>10 分钟词汇复习（或新课前半段）＋5 分钟听力错句＋5–10 分钟口语；剩余任务周末补一个，别堆到第二天。</p></div>
       </div>
       <p class="note">普通一周约 5.7–6.3 小时，不需要连续占用一小时：早饭或通勤 20–25 分钟词汇；午休 15–20 分钟专项；睡前 10 分钟口语录音。科研有截止日期时优先执行保底版，周日留白。模考日是例外，若确实没有整块时间，可拆成两天但注明非完整模考。</p>
-      <p class="note">打卡方式：每天点 <b>完成</b>、<b>保底</b> 或 <b>未完成</b>；记录自动存在本机浏览器里，可随时「导出备份」。</p>
+      <p class="note">打卡方式：每天点 <b>完成</b>、<b>保底</b> 或 <b>未完成</b>；记录自动存在当前浏览器的当前网址下。局域网与 GitHub Pages 的打卡记录不会自动同步，可用「导出备份」和「导入」转移。</p>
     </div>
   </details>
 </div>
@@ -425,11 +427,12 @@ footer a{color:var(--ink-2)}
     </details>
 
     <details class="panel" id="res-panel">
-      <summary>学习资源 <em>每天任务里的链接都在这里可以直达</em></summary>
+      <summary>学习资源 <em>词汇原播放列表与官方听说读写免费练习</em></summary>
       <div class="panel-body ref">
         <p>你指定的 100 节词汇课原播放列表「英语能力突破 · 100个句子记完7000个雅思单词」，每节约 8–19 分钟；每天表格里的「第 N 节」都直接链到那一节视频。每课理解例句、挑 10–15 个之前不熟悉的词组做主动回忆，第二天复习、周末回测；不追求每节 70 词全会拼写——7000 是课程覆盖口径，不等于学完就掌握 7000 词。</p>
         <div class="res-grid">
           <a class="res" href="https://www.youtube.com/playlist?list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN" target="_blank" rel="noopener"><div class="res-t">词汇视频原播放列表 <span class="arrow">↗</span></div><div class="res-d">英语能力突破 · 100 个句子记完 7000 个雅思单词 · 共 100 节</div><div class="res-h">youtube.com</div></a>
+          <a class="res" href="https://takeielts.britishcouncil.org/prepare/ielts-free-practice-mock-tests/academic" target="_blank" rel="noopener"><div class="res-t">英国文化教育协会官方 Academic 练习 <span class="arrow">↗</span></div><div class="res-d">按听力、阅读、写作、口语选题；听力首次不暂停，阅读限时定位，口语录音后重答。已做过的题只用于复盘。</div><div class="res-h">takeielts.britishcouncil.org</div></a>
           <a class="res" href="https://ielts.idp.com/prepare/free-practice-tests" target="_blank" rel="noopener"><div class="res-t">官方免费练习题（听说读写） <span class="arrow">↗</span></div><div class="res-d">IDP 官方免费 IELTS 练习题：听力、阅读、写作、口语样题；可配合周六限时测验与错因分析</div><div class="res-h">ielts.idp.com</div></a>
           <a class="res" href="https://ielts.org/take-a-test/preparation-resources/writing-test-resources" target="_blank" rel="noopener"><div class="res-t">官方写作资源 Writing test resources <span class="arrow">↗</span></div><div class="res-d">IELTS 官方 Task 1 / Task 2 范文与评分说明：Task 1 至少 150 词 / 20 分钟，Task 2 至少 250 词 / 40 分钟</div><div class="res-h">ielts.org</div></a>
           <a class="res" href="https://ielts.org/take-a-test/preparation-resources/sample-test-questions" target="_blank" rel="noopener"><div class="res-t">官方样题 Sample test questions <span class="arrow">↗</span></div><div class="res-d">IELTS 官方各科样题，用于核对题型和自测</div><div class="res-h">ielts.org</div></a>
@@ -480,9 +483,9 @@ footer a{color:var(--ink-2)}
   function toUTC(dateStr) { var p = dateStr.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
   function diffDays(a, b) { return Math.round((toUTC(b) - toUTC(a)) / 86400000); }
   function load() {
-    try { var raw = localStorage.getItem(KEY); var o = raw ? JSON.parse(raw) : {}; var out = {}; Object.keys(o || {}).forEach(function (k) { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && (o[k] === 'done' || o[k] === 'fallback')) out[k] = o[k]; }); return out; } catch (e) { return {}; }
+    try { var raw = localStorage.getItem(KEY); var o = raw ? JSON.parse(raw) : {}; var out = {}; Object.keys(o || {}).forEach(function (k) { if (BYDATE[k] && (o[k] === 'done' || o[k] === 'fallback')) out[k] = o[k]; }); return out; } catch (e) { return {}; }
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); return true; } catch (e) { toast('浏览器未能保存打卡记录，请先导出备份'); return false; } }
   function toast(msg) { var t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 2200); }
 
   /* ---------- markup builders ---------- */
@@ -500,11 +503,18 @@ footer a{color:var(--ink-2)}
     });
     return esc(text).replace(/第(\d+)节/g, function (m, n) { return VBYN[Number(n)] ? lessonLink(Number(n)) : m; });
   }
+  var SKILL_BASE = 'https://takeielts.britishcouncil.org/prepare/ielts-free-practice-mock-tests/academic';
+  function skillLink(text) {
+    var match = /^(听力|阅读|写作)[：:]/.exec(text || '');
+    if (!match) return '';
+    var sections = {'听力':'listening', '阅读':'reading', '写作':'writing'};
+    return ' <a class="practice-link" href="' + SKILL_BASE + '/' + sections[match[1]] + '" target="_blank" rel="noopener">官方练习 ↗</a>';
+  }
   function taskRows(d) {
     var h = '';
     h += '<div class="task t-vocab"><span class="tag tag-v">词</span><div class="tt">' + vocabHtml(d) + '</div></div>';
-    h += '<div class="task t-skill"><span class="tag tag-l">听读写</span><div class="tt">' + esc(d.skill) + '</div></div>';
-    h += '<div class="task t-speak"><span class="tag tag-s">说</span><div class="tt">' + esc(d.speaking) + '</div></div>';
+    h += '<div class="task t-skill"><span class="tag tag-l">听读写</span><div class="tt">' + esc(d.skill) + skillLink(d.skill) + '</div></div>';
+    h += '<div class="task t-speak"><span class="tag tag-s">说</span><div class="tt">' + esc(d.speaking) + (/^口语[：:]/.test(d.speaking) ? ' <a class="practice-link" href="' + SKILL_BASE + '/speaking" target="_blank" rel="noopener">口语样题 ↗</a>' : '') + '</div></div>';
     return h;
   }
   function minsLabel(d) {
@@ -547,7 +557,7 @@ footer a{color:var(--ink-2)}
 
   function buildMonthChips() {
     var months = []; DAYS.forEach(function (d) { if (months.indexOf(d.mm) < 0) months.push(d.mm); });
-    var h = '<button type="button" class="chip active" data-act="filter-month" data-month="all">全部 <small>' + DAYS.length + ' 天</small></button>';
+    var h = '<button type="button" class="chip active" data-act="filter-month" data-month="all">全部 <small id="all-month-count">0/' + DAYS.length + '</small></button>';
     months.forEach(function (mm) {
       var first = DAYS.find(function (d) { return d.mm === mm; });
       h += '<button type="button" class="chip" data-act="filter-month" data-month="' + mm + '">' + Number(mm) + ' 月 <small data-month-chip="' + mm + '">0/' + DAYS.filter(function (d) { return d.mm === mm; }).length + '</small></button>';
@@ -567,7 +577,7 @@ footer a{color:var(--ink-2)}
       el.classList.add('is-preview');
     } else if (today > END) {
       html = '<div class="today-head"><span class="today-badge">计划已结束</span><h2>250 天走完了</h2></div>' +
-        '<div class="today-sub">计划覆盖到 ' + END + '。下面可以回顾全部记录，或导出备份留档。</div>' +
+        '<div class="today-sub">计划覆盖到 ' + END + '。完成 <b id="end-done">0</b> 天 · 保底 <b id="end-fb">0</b> 天 · 未完成 <b id="end-todo">250</b> 天。可以回顾全部记录，或导出备份留档。</div>' +
         '<div class="today-foot"><div class="guard">等出分、总结；如果已达到目标可以结束。也可以按自己的实际情况继续复盘。</div><button type="button" class="btn-ghost solid" data-act="goto-end">看最后一天</button></div>';
       el.classList.add('is-preview');
     } else {
@@ -586,8 +596,8 @@ footer a{color:var(--ink-2)}
     [[EXAM1, '#cd1-num', '#cd1-unit', '#cd-exam1'], [EXAM2, '#cd2-num', '#cd2-unit', '#cd-exam2']].forEach(function (t) {
       var n = diffDays(today, t[0]), numEl = $(t[1]), unitEl = $(t[2]), card = $(t[3]);
       if (n > 0) { numEl.textContent = n; unitEl.textContent = '天后'; }
-      else if (n === 0) { numEl.textContent = '今天'; unitEl.textContent = '考试日'; card.classList.add('done'); }
-      else { numEl.textContent = Math.abs(n); unitEl.textContent = '天前已考'; card.classList.add('done'); }
+      else if (n === 0) { numEl.textContent = '今天'; unitEl.textContent = '暂定考试日'; card.classList.add('done'); }
+      else { numEl.textContent = Math.abs(n); unitEl.textContent = '天前（暂定日期）'; card.classList.add('done'); }
     });
     var pd = $('#prog-day');
     if (today < START) pd.textContent = '距开营 ' + diffDays(today, START) + ' 天';
@@ -632,7 +642,10 @@ footer a{color:var(--ink-2)}
   function refreshStats() {
     var c = counts(), total = DAYS.length;
     $('#stat-done').textContent = c.done; $('#stat-fb').textContent = c.fb; $('#stat-todo').textContent = c.todo;
-    var pct = Math.round((c.done + c.fb) / total * 100);
+    var endDone = $('#end-done');
+    if (endDone) { endDone.textContent = c.done; $('#end-fb').textContent = c.fb; $('#end-todo').textContent = c.todo; }
+    $('#all-month-count').textContent = (c.done + c.fb) + '/' + total;
+    var pct = Number(((c.done + c.fb) / total * 100).toFixed(1));
     $('#prog-rate').textContent = '已打卡 ' + pct + '%';
     $('#pb-done').style.width = (c.done / total * 100).toFixed(3) + '%';
     $('#pb-fb').style.width = (c.fb / total * 100).toFixed(3) + '%';
@@ -661,6 +674,12 @@ footer a{color:var(--ink-2)}
     $('#empty').hidden = any;
   }
   function refreshAll() { refreshStatus(); refreshStats(); applyFilters(); }
+  function clearFilters() {
+    monthFilter = 'all'; statusFilter = 'all';
+    $all('#month-chips .chip').forEach(function (c) { c.classList.toggle('active', c.getAttribute('data-month') === 'all'); });
+    $all('#status-seg button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-filter') === 'all'); });
+    applyFilters();
+  }
 
   /* ---------- actions ---------- */
   document.addEventListener('click', function (e) {
@@ -684,15 +703,12 @@ footer a{color:var(--ink-2)}
       $all('#status-seg button').forEach(function (b) { b.classList.toggle('active', b === el); });
       applyFilters();
     } else if (act === 'today') {
-      monthFilter = 'all'; statusFilter = 'all';
-      $all('#month-chips .chip').forEach(function (c) { c.classList.toggle('active', c.getAttribute('data-month') === 'all'); });
-      $all('#status-seg button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-filter') === 'all'); });
-      applyFilters();
+      clearFilters();
       var t = todayStr(), target = (t >= START && t <= END) ? $('#d-' + t) : $('#today-card');
       if (t > END) target = $('#d-' + END);
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (target) target.scrollIntoView({ behavior: 'instant', block: 'center' });
     } else if (act === 'goto-end') {
-      var last = $('#d-' + END); if (last) { monthFilter = 'all'; $all('#month-chips .chip').forEach(function (c) { c.classList.toggle('active', c.getAttribute('data-month') === 'all'); }); applyFilters(); last.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      var last = $('#d-' + END); if (last) { clearFilters(); last.scrollIntoView({ behavior: 'instant', block: 'center' }); }
     } else if (act === 'theme') {
       var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       applyTheme(cur); try { localStorage.setItem(TKEY, cur); } catch (err) {}
@@ -703,7 +719,7 @@ footer a{color:var(--ink-2)}
     } else if (act === 'import') {
       $('#import-file').click();
     } else if (act === 'reset') {
-      if (window.confirm('确定清空本机所有打卡记录？此操作不能撤销，建议先导出备份。')) { state = {}; save(); refreshAll(); toast('已清空本机打卡记录'); }
+      if (window.confirm('确定清空本机所有打卡记录？此操作不能撤销，建议先导出备份。')) { state = {}; var saved = save(); refreshAll(); if (saved) toast('已清空本机打卡记录'); }
     }
   });
 
@@ -712,16 +728,21 @@ footer a{color:var(--ink-2)}
     var b = $('#theme-btn'); if (b) b.textContent = theme === 'dark' ? '☀ 浅色' : '☾ 深色';
   }
   function copyText(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+    return legacyCopy(text);
+  }
+  function legacyCopy(text) {
     return new Promise(function (resolve, reject) {
       var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
       try { document.execCommand('copy') ? resolve() : reject(new Error('copy failed')); } catch (err) { reject(err); } finally { document.body.removeChild(ta); }
     });
   }
   function copyPrompt() {
-    var today = todayStr(), d = BYDATE[today], prefix = '';
-    if (d) prefix = '今日（' + d.date + ' ' + d.wd + '）口语任务：' + d.speaking.replace(/^口语[：:]\s*/, '') + '\n\n';
-    copyText(prefix + FALLBACK_PROMPT).then(function () { toast('已复制口语模拟提示词'); }, function () { toast('复制失败，请手动选择文本复制'); });
+    var today = todayStr(), d = BYDATE[today] || (today < START ? DAYS[0] : null), prefix = '';
+    if (d) prefix = (today < START ? '首日预览（' : '今日（') + d.date + ' ' + d.wd + '）口语任务：' + d.speaking.replace(/^口语[：:]\s*/, '') + '\n\n';
+    var prompt = prefix + FALLBACK_PROMPT;
+    $('#prompt-text').textContent = prompt;
+    copyText(prompt).then(function () { toast('已复制口语模拟提示词'); }, function () { toast('复制失败，请手动选择文本复制'); });
   }
   function exportData() {
     var payload = { app: 'liuxiaoyan-action', kind: 'ielts-plan-2027', version: 1, exportedAt: new Date().toISOString(), records: state };
@@ -740,7 +761,7 @@ footer a{color:var(--ink-2)}
           if (!rec || typeof rec !== 'object') throw new Error('bad');
           Object.keys(rec).forEach(function (k) { if (BYDATE[k] && (rec[k] === 'done' || rec[k] === 'fallback')) { state[k] = rec[k]; n++; } });
           if (!n) { toast('文件里没有可导入的打卡记录'); return; }
-          save(); refreshAll(); toast('已导入 ' + n + ' 条打卡记录');
+          var saved = save(); refreshAll(); if (saved) toast('已导入 ' + n + ' 条打卡记录');
         } catch (err) { toast('导入失败：不是有效的备份文件'); }
       };
       reader.readAsText(file);
