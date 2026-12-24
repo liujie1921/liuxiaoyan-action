@@ -7,7 +7,7 @@
   const PLAN_KEY = 'liuxiaoyan-action:lite:plan';
   const DAILY100_KEY = 'liuxiaoyan-action:lite:daily100:v1';
   const SOUND_KEY = 'liuxiaoyan-action:lite:sound';
-  const MODE_LABEL = { learn: '建立印象', recall: '遮住回忆', retest: '再测一次', reinforce: '穿插复述', choice: '四选一', fill: '填空' };
+  const MODE_LABEL = { learn: '建立印象', recall: '遮住回忆', repeat: '再认回忆', retest: '再测一次', reinforce: '穿插复述', choice: '四选一', fill: '填空' };
   const IELTS_ID = 'ielts';
   const IELTS_UNIT_COUNT = 22;
   const IELTS_DAILY_MAX = 200;
@@ -841,7 +841,7 @@
         '<div class="prompt-zh">' + esc(w.meaning || st.prompt || '') + '</div>' +
         '<div class="phonetic recall-phonetic">' + (w.phonetic ? '<span>' + esc(w.phonetic) + '</span>' : '') +
           '<button type="button" class="speak" id="speak-btn">读一遍</button></div>' +
-        '<div class="sub-tip">' + (mode === 'recall' ? '根据中文释义写出英文单词，按 Enter 提交。' : '把刚才看过的单词再拼写一遍，按 Enter 提交。') + '</div>' +
+        '<div class="sub-tip">' + (mode === 'recall' ? '根据中文释义写出英文单词，按 Enter 提交。' : mode === 'repeat' ? '再根据中文释义拼写一次，答对即通过本组。' : '把刚才看过的单词再拼写一遍，按 Enter 提交。') + '</div>' +
         (revealed ? '<div class="revealed">' + esc(st.prompt) + '</div><p class="hint-line">已公布答案，照抄一遍即可继续（本词记为有提示）。</p>' : '');
     }
 
@@ -906,9 +906,10 @@
     if (speak) speak.addEventListener('click', () => speakWord(w.word, true));
 
     updateDynamic();
-    // 旧版默认会朗读单词：进入新的词步时自动读一遍；同一词步重渲染（答题反馈等）不重复读。
+    // 自动朗读只发生在「单词和中文释义同时明示」的建立印象步；
+    // 遮住回忆、再认回忆、复测等拼写步不提前读音（读音会泄露答案），拼对提交后由 submitAnswer 朗读。
     const spoken = (st.index || 0) + '|' + (w.id || w.word || '');
-    if (!S.paused && S.spokenKey !== spoken) {
+    if (!S.paused && isLearn && S.spokenKey !== spoken) {
       S.spokenKey = spoken;
       speakWord(w.word, false);
     }
@@ -983,9 +984,19 @@
       const r = cmd('submit', { text });
       S.st = r;
       S.busy = false;
-      if (r.result || r.finalFeedback) { renderSummary(); return; }
+      // 「拼完再读」：拼写/辨认步答对后才自动读音；答错不读（不泄露答案），可继续重拼。
+      const answeredWord = r.word && r.word.word;
+      const answeredMode = (r.learningMission || {}).mode;
+      const readAfter = !!(r.lastAnswer && r.lastAnswer.correct && answeredMode !== 'learn' && answeredWord);
+      if (readAfter) S.spokenKey = (r.index || 0) + '|' + ((r.word && (r.word.id || r.word.word)) || '');
+      if (r.result || r.finalFeedback) {
+        renderSummary();
+        if (readAfter) speakWord(answeredWord, false);
+        return;
+      }
       const wrong = r.lastAnswer && !r.lastAnswer.correct;
       renderStudy();
+      if (readAfter) speakWord(answeredWord, false);
       if (wrong) {
         const i = $('#answer');
         if (i) { i.classList.add('shake'); setTimeout(() => i.classList.remove('shake'), 240); }
@@ -1004,6 +1015,11 @@
       S.st = cmd('hint');
       // 这里不论哪种方式，都不自动提交；公布答案是 session 的既有行为。
       renderStudy();
+      // 主动看提示/答案后，答案已经公布，这时才自动读音。
+      if (S.st && S.st.hinted && S.st.word && !S.paused) {
+        S.spokenKey = (S.st.index || 0) + '|' + (S.st.word.id || S.st.word.word || '');
+        speakWord(S.st.word.word, false);
+      }
     } catch (e) {
       const f = $('#feedback');
       if (f) { f.hidden = false; f.className = 'feedback bad'; f.textContent = e.message; }
@@ -1014,7 +1030,7 @@
    * 旧版 Godot 界面自带 speech/*.ogg 单词录音（window.WordSpeech，learning.js 提供），
    * 轻量页之前只用浏览器 speechSynthesis，在缺少英文语音的手机/浏览器上点“读一遍”没有声音，
    * 而且只有建立印象一步有按钮。现在：录音优先（离线）→ 在线真人音（本地没有录音的词）
-   * → 浏览器朗读兜底；每条提示、每步新词都会自动读，也可随时手动点“读一遍”。 */
+   * → 浏览器朗读兜底；建立印象步出词即读，拼写步「拼完再读」（答对提交/主动看答案后），也可随时手动点“读一遍”。 */
   let speakAudio = null;      // 在线发音的 Audio 实例（同一时刻只保留一个）
   let speakSeq = 0;           // 每次调用 +1，异步回调据此判断是否已过期
   let speakTimers = [];

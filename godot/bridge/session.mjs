@@ -187,7 +187,7 @@ export class Session {
     this.stage={...this.stage,studyMode:true,name:selected.settings.source==='saved'?selected.sourceLabel:requireBook(id,this.profile).name+' · '+selected.sourceLabel,region:'学习行动'};
     this.id='study:'+id+':'+randomUUID();
     this.mission=new StudyMission(pool,recall,this.stage.answerMode);
-    this.lesson={total:this.mission.items.length,completed:0,wave:1,source:selected.settings.source,recall,words:pool.map(w=>w.id)};
+    this.lesson={total:Math.max(this.mission.items.length,this.mission.plannedTotal),completed:0,wave:1,source:selected.settings.source,recall,words:pool.map(w=>w.id)};
   }
   favorites(){
     const ids=this.profile.notebook?.saved??[];
@@ -369,8 +369,12 @@ export class Session {
         }
         if(this.mission){
           this.mission.record(this.index,this.lastAnswer);
-          this.lesson.total=this.mission.items.length;
-          if(success&&!choiceAnswer)this.lastAnswer.message=this.lastAnswer.independent?(this.lastAnswer.accepted?'独立回忆成功 · 复习排期已更新':'本局回忆成功 · 长期复习排期保留'):this.recalling?(this.mission.items.slice(this.index+1).some(x=>x.word.id===this.word.id)?'已校正拼写 · 稍后再遮住答案复测':'本词仍需巩固 · 保留后续复习任务'):'建立印象完成 · 稍后进入独立回忆';
+          this.lesson.total=Math.max(this.mission.items.length,this.mission.plannedTotal);
+          if(success&&!choiceAnswer){
+            const p=this.mission.progress[this.word.id],passes=this.mission.recallPasses;
+            const progress=passes>1?' · 本组通过 '+Math.min(p.passes,passes)+'/'+passes+' 次':'';
+            this.lastAnswer.message=this.lastAnswer.independent?((this.lastAnswer.accepted?'独立回忆成功 · 复习排期已更新':'本局回忆成功 · 长期复习排期保留')+progress):this.recalling?(this.mission.items.slice(this.index+1).some(x=>x.word.id===this.word.id)?'已校正拼写 · 稍后再遮住答案复测':'本词仍需巩固 · 保留后续复习任务'):'建立印象完成 · 稍后进入独立回忆';
+          }
         }
         this.memoryWord=this.word.id;
         if((success||(choiceAnswer&&this.mission))&&this.lesson)this.lesson.completed++;
