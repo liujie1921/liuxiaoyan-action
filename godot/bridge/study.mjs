@@ -3,7 +3,7 @@ import {dirname} from 'node:path';
 import {fsrs,createEmptyCard,Rating} from '../vendor/ts-fsrs/index.mjs';
 import {requireBook,wordsAtDifficulty,WORD_DIFFICULTIES,allBookWords,IELTS_BOOK_ID,IELTS_UNITS,IELTS_UNIT_COUNT} from './wordbooks.mjs';
 import {ANSWER_MODES,isChoice} from './choice-questions.mjs';
-import {recallPassesFor} from './study-mission.mjs';
+import {LEARN_MODES,learnModeOf,stagesForLearnMode,RECALL_PASSES,MAX_RETRIES} from './study-mission.mjs';
 
 const scheduler=fsrs({enable_fuzz:false,enable_short_term:true,request_retention:0.9,maximum_interval:365});
 const DAY=86400000;
@@ -25,7 +25,7 @@ export class StudyPlanner {
   constructor(path=null,now=()=>new Date()){
     this.path=path;this.now=now;this.cache=null;this.memoryCache=null;this.dailyCache=null;
     this.revision=0;this.selectionCache=new Map();this.selectionEpoch='';this.selectionProfile=null;
-    this.data={version:1,settings:{source:'new',pos:'all',chapter:0,batch:10,goal:20,recall:false,planMode:'daily',answerMode:'spelling',difficulty:'all'},cards:{},days:{},evidence:{}};
+    this.data={version:1,settings:{source:'new',pos:'all',chapter:0,batch:10,goal:20,recall:false,planMode:'daily',answerMode:'spelling',difficulty:'all',learnMode:'bbdc'},cards:{},days:{},evidence:{}};
     if(path&&existsSync(path)){
       const stored=JSON.parse(readFileSync(path,'utf8'));
       if(stored.version!==1||!stored.cards||!stored.days)throw Error('学习计划文件无法识别，请保留备份后检查。');
@@ -47,6 +47,7 @@ export class StudyPlanner {
       s.mobileAnswerMode=p.mobileAnswerMode;
     }
     if(p.planMode!==undefined){if(!['daily','custom'].includes(p.planMode))throw Error('请选择今日计划或自主练习。');s.planMode=p.planMode;}
+    if(p.learnMode!==undefined){if(!Object.hasOwn(LEARN_MODES,p.learnMode))throw Error('请选择有效的学习模式。');s.learnMode=p.learnMode;}
     if(p.selectedBook!==undefined){requireBook(p.selectedBook,profile);s.selectedBook=p.selectedBook;}
     if(p.difficulty!==undefined){
       if(!Object.hasOwn(WORD_DIFFICULTIES,p.difficulty))throw Error('请选择有效的词汇难度。');
@@ -214,7 +215,12 @@ export class StudyPlanner {
     else if(!preferFresh&&due.available){action='review';pool=due.pool.slice(0,batch);recall=true;title='先复习到期词';detail=`本组 ${pool.length} 词：按到期时间从早到晚安排；根据中文独立拼写，提示后会穿插复测；学完一组回首页再开下一组。`;}
     else if(remaining&&fresh.available){
       action='learn';pool=fresh.pool.slice(0,group);title='学习一组新词';
-      detail=`本组 ${pool.length} 词：先看词义、听读音并拼写，再遮住英文回忆同一组单词；答对后隔两个词再考一次，组内独立回忆通过 ${recallPassesFor(false,isChoice(this.data.settings.answerMode))} 轮才过关。学完一组回首页再开下一组。`;
+      const lm=learnModeOf(this.data.settings.learnMode);
+      detail=lm==='two'
+        ?`本组 ${pool.length} 词：两遍过，每个词连过两关——先建立印象（看词义、听读音并拼写），再遮住英文看中文拼写（遮住回忆）。两关都过就学完这个词，不再额外加轮。学完一组回首页再开下一组。`
+        :lm==='intense'
+          ?`本组 ${pool.length} 词：强化多轮——先整组建立印象，再遮住回忆、再认回忆；遮住回忆和再认回忆都要独立拼对，答对后隔两个词再考一次，组内独立回忆通过 ${RECALL_PASSES} 轮才算过关（看答案/改对的词会再安排复测，最多 ${MAX_RETRIES} 次）。学完一组回首页再开下一组。`
+          :`本组 ${pool.length} 词：不背单词式三关，每个词连过三关、每关都要拼写——① 建立印象（看词义、听读音并拼写）→ ② 遮住回忆（看中文写英文）→ ③ 无提示拼写（只给中文释义）。三关过完即学完本词，进入复习队列，不再加轮。学完一组回首页再开下一组。`;
       // 当前单元剩余新词不够一组时，用下一个单元的新词补齐这一组，避免停在小半组。
       if(ielts&&pool.length<group&&fresh.pool.length>=fresh.available){
         let next=this.data.settings.chapter+1;
@@ -228,9 +234,10 @@ export class StudyPlanner {
     else if(due.available){action='review';pool=due.pool.slice(0,batch);recall=true;title='先复习到期词';detail=`本组 ${pool.length} 词：按到期时间从早到晚安排；根据中文独立拼写，提示后会穿插复测；学完一组回首页再开下一组。`;}
     else if(remaining){action='empty';title='当前范围暂无新词';detail='当前范围没有新词或到期词。可以切换难度、换一本词书，或自主练习已学内容。';}
     if(isChoice(this.data.settings.answerMode)&&pool.length)detail='四选一辨认词义，答后查看解析；错题会穿插重练，辨认不计入独立拼写掌握。';
+    const learnMode=learnModeOf(this.data.settings.learnMode);
     const value={action,title,detail,book,remaining,due:due.available,newAvailable:fresh.available,recall,pool,
       preview:pool.map(({id,word,meaning,phonetic=''})=>({id,word,meaning,phonetic})),
-      count:pool.length,steps:pool.length*(recall||isChoice(this.data.settings.answerMode)?1:1+recallPassesFor(false,false)),settings:{source:recall?'due':'new',recall,answerMode:this.data.settings.answerMode,difficulty:this.data.settings.difficulty},sourceLabel:recall?'今日到期复习':'今日新词'};
+      count:pool.length,steps:pool.length*stagesForLearnMode(learnMode,recall,isChoice(this.data.settings.answerMode)),settings:{source:recall?'due':'new',recall,answerMode:this.data.settings.answerMode,difficulty:this.data.settings.difficulty,learnMode},sourceLabel:recall?'今日到期复习':'今日新词'};
     this.dailyCache={key,profile,value};return value;
   }
   summary(book,profile){const {pool:dailyPool,...daily}=this.dailySelection(book,profile);const {pool,...value}=this.selection(book,profile);return {...value,daily,today:this.dayStatus(),scheduler:'FSRS 6 / ts-fsrs 5.2.3'};}

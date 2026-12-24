@@ -9,12 +9,12 @@
 /* 主题要在首屏绘制前落地，避免黑夜模式下先闪一下白底：先读手动选择，没有就跟随系统 */
 (function(){try{var t=null;try{t=localStorage.getItem('liuxiaoyan-action:lite:theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='dark'){m.setAttribute('content','#141513');}}catch(e){}})();
 </script>
-<link rel="stylesheet" href="lite.css?v=7">
+<link rel="stylesheet" href="lite.css?v=8">
 </head>
 <body>
 <div id="app"><div class="boot">正在载入…</div></div>
 <noscript><div class="boot error">需要启用 JavaScript 才能学习。</div></noscript>
-<script src="learning.js?v=771288a9344d60b7" defer></script>
-<script src="lite.js?v=13" defer></script>
+<script src="learning.js?v=ec865511c23dc83d" defer></script>
+<script src="lite.js?v=14" defer></script>
 </body>
 </html>

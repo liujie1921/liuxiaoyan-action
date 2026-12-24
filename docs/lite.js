@@ -15,6 +15,13 @@
   const GROUP_WORDS_DEFAULT = 20;
   const GROUP20_KEY = 'liuxiaoyan-action:lite:group20:v1';
   const THEME_KEY = 'liuxiaoyan-action:lite:theme';
+  // 学新词的模式（对应引擎 settings.learnMode）；共同点：都要拼写。
+  const LEARN_MODE_OPTIONS = [
+    { key: 'bbdc', label: '不背单词式 · 三关', desc: '每个词连过三关，每关都要拼写：① 建立印象（看词义、听读音、照词拼写）→ ② 遮住回忆（看中文写英文）→ ③ 无提示拼写（只给中文释义）。三关过完就学完这个词、进入复习队列，不再额外加轮。' },
+    { key: 'two', label: '两遍 · 建立印象+遮住回忆', desc: '每个词两遍：建立印象（看词义拼写）→ 遮住回忆（看中文写英文）。两遍过完就学完这个词，不再额外加轮。' },
+    { key: 'intense', label: '强化 · 多轮间隔复测', desc: '整组三遍（建立印象 → 遮住回忆 → 再认回忆）：遮住回忆和再认回忆都要独立写对，答对后隔两个词再考一次，组内独立回忆通过 2 轮才算过关；看答案或改对的词还会追加复测（最多 3 次）。适合想反复磨的组。' }
+  ];
+  const learnModeKey = v => LEARN_MODE_OPTIONS.some(o => o.key === v) ? v : 'bbdc';
 
   const S = {
     st: null,
@@ -36,10 +43,10 @@
     try {
       const p = JSON.parse(localStorage.getItem(PLAN_KEY) || 'null');
       if (p && Number.isInteger(p.unitSize) && Number.isInteger(p.unitDays) && p.unitSize > 0 && p.unitDays > 0) {
-        return { unitSize: p.unitSize, unitDays: p.unitDays, ieltsDays: (Number.isInteger(p.ieltsDays) && p.ieltsDays > 0) ? Math.min(60, p.ieltsDays) : 3, dailyWords: (Number.isInteger(p.dailyWords) && p.dailyWords >= 1 && p.dailyWords <= IELTS_DAILY_MAX) ? p.dailyWords : DAILY_WORDS_DEFAULT, groupWords: (Number.isInteger(p.groupWords) && p.groupWords >= 1 && p.groupWords <= IELTS_DAILY_MAX) ? p.groupWords : GROUP_WORDS_DEFAULT };
+        return { unitSize: p.unitSize, unitDays: p.unitDays, ieltsDays: (Number.isInteger(p.ieltsDays) && p.ieltsDays > 0) ? Math.min(60, p.ieltsDays) : 3, dailyWords: (Number.isInteger(p.dailyWords) && p.dailyWords >= 1 && p.dailyWords <= IELTS_DAILY_MAX) ? p.dailyWords : DAILY_WORDS_DEFAULT, groupWords: (Number.isInteger(p.groupWords) && p.groupWords >= 1 && p.groupWords <= IELTS_DAILY_MAX) ? p.groupWords : GROUP_WORDS_DEFAULT, learnMode: learnModeKey(p.learnMode) };
       }
     } catch (_) { /* ignore */ }
-    return { unitSize: 150, unitDays: 3, ieltsDays: 3, dailyWords: DAILY_WORDS_DEFAULT, groupWords: GROUP_WORDS_DEFAULT };
+    return { unitSize: 150, unitDays: 3, ieltsDays: 3, dailyWords: DAILY_WORDS_DEFAULT, groupWords: GROUP_WORDS_DEFAULT, learnMode: 'bbdc' };
   }
   function savePlan() {
     try { localStorage.setItem(PLAN_KEY, JSON.stringify(S.plan)); } catch (_) { /* ignore */ }
@@ -233,6 +240,13 @@
     const groupsPerDay = Math.max(1, Math.ceil(dailyWords / groupWords));
     const remainNew = Math.max(0, total - seen);
     const dailyDays = remainNew > 0 ? Math.ceil(remainNew / dailyWords) : 0;
+    const learnMode = learnModeKey((settings && settings.learnMode) || (S.plan && S.plan.learnMode));
+    const learnModeOpt = LEARN_MODE_OPTIONS.find(o => o.key === learnMode) || LEARN_MODE_OPTIONS[0];
+    const learnModeHtml = '<div class="learn-mode">' +
+      '<div class="lm-title">学习模式 <span class="lm-cur">' + esc(learnModeOpt.label) + '</span></div>' +
+      '<div class="lm-opts" role="radiogroup" aria-label="学习模式">' +
+        LEARN_MODE_OPTIONS.map(o => '<button type="button" class="lm-opt' + (o.key === learnMode ? ' active' : '') + '" role="radio" aria-checked="' + (o.key === learnMode ? 'true' : 'false') + '" data-learn-mode="' + o.key + '">' + esc(o.label) + '</button>').join('') +
+      '</div><div class="note lm-desc">' + esc(learnModeOpt.desc) + '</div></div>';
 
     // 主按钮
     let mainLabel = '开始今日学习', mainAction = 'daily';
@@ -289,6 +303,7 @@
           '</div>' +
           '<div class="plan-sum" id="plan-sum">第 ' + (draftUnit + 1) + ' 单元「' + esc(draftName) + '」<b>' + draftUnitSize + '</b> 词，分 <b>' + unitDays + '</b> 天 → 每天 <b>' + dailyTarget + '</b> 词（每组 <b>' + groupWords + '</b> 词，约 <b>' + Math.ceil(dailyTarget / groupWords) + '</b> 组）</div>' +
           '<div class="plan-sum" id="daily-sum" style="margin-top:8px">按天学：从第 <b>' + (draftUnit + 1) + '</b> 单元开始跨章连续学，本书共 <b>' + total + '</b> 词，已见 ' + seen + '，剩余 <b>' + remainNew + '</b> 词 → 每天 <b>' + dailyWords + '</b> 词（每组 <b>' + groupWords + '</b> 词，约 <b>' + groupsPerDay + '</b> 组）约 <b>' + dailyDays + '</b> 天学完（不含复习）。</div>' +
+          learnModeHtml +
           '<div class="row-actions"><button class="btn primary" id="apply-plan">保存并学习第 ' + (draftUnit + 1) + ' 单元</button>' +
           '<button class="btn" id="apply-daily">按天学：每天 ' + dailyWords + ' 词 · 每组 ' + groupWords + ' 词</button>' +
           '<span class="note" style="margin:0">22 个单元对应《雅思词汇真经》原书的 22 个主题章节：章名、章内逻辑词群与先后顺序照原书，各章词数不同（49–419 词），不再按词数均分。上面两种排法二选一：按单元排 = 本章词数 ÷ 天数向上取整，某天本章剩余不足时自动并入下一章；按天排 = 每天固定词数，直接跨章连续往下学（推荐每天 100 词、每组 20 词）。每天的目标会拆成若干组，每组学完先回忆本组词，再回首页开下一组。</span></div>' +
@@ -311,6 +326,7 @@
             '<div class="field"><label>每组词数（默认 20，1–200）</label><input id="group-words" type="number" inputmode="numeric" min="1" max="200" step="1" value="' + groupWords + '"></div>' +
           '</div>' +
           '<div class="plan-sum" id="daily-sum" style="margin-top:8px">按天学：本书共 <b>' + total + '</b> 词，已见 ' + seen + '，剩余 <b>' + remainNew + '</b> 词 → 每天 <b>' + dailyWords + '</b> 词（每组 <b>' + groupWords + '</b> 词，约 <b>' + groupsPerDay + '</b> 组）约 <b>' + dailyDays + '</b> 天学完（不含复习）。</div>' +
+          learnModeHtml +
           '<div class="row-actions"><button class="btn primary" id="apply-plan">应用计划并切换到这本词书</button>' +
           '<button class="btn" id="apply-daily">按天学：每天 ' + dailyWords + ' 词 · 每组 ' + groupWords + ' 词</button>' +
           '<span class="note" style="margin:0">应用后每天的目标会拆成若干组（每组默认 20 词、可调），每组学完先回忆本组词，再回首页开下一组。按单元排与按天排二选一；按天排每天固定词数、跨单元连续往下学。</span></div>' +
@@ -496,6 +512,19 @@
       try { S.st = cmd('study_settings', { difficulty: diff.value }); S.msg = '已切换词汇范围。'; renderHome(); }
       catch (e) { S.msg = '切换失败：' + e.message; renderHome(); }
     });
+
+    app.querySelectorAll('[data-learn-mode]').forEach(btn => btn.addEventListener('click', () => {
+      const key = btn.dataset.learnMode;
+      const opt = LEARN_MODE_OPTIONS.find(o => o.key === key);
+      if (!opt) return;
+      try {
+        S.st = cmd('study_settings', { learnMode: key });
+        S.plan = { ...S.plan, learnMode: key };
+        savePlan();
+        S.msg = '学习模式已切换为「' + opt.label + '」，从下一组开始生效；当前未学完的这一组仍按原模式继续。';
+        renderHome();
+      } catch (e) { S.msg = '切换失败：' + e.message; renderHome(); }
+    }));
 
     const sndToggle = $('#sound-toggle'), sndVol = $('#sound-vol'), sndVal = $('#sound-vol-val'), sndTest = $('#sound-test');
     if (sndToggle) sndToggle.addEventListener('change', () => {
@@ -822,7 +851,12 @@
     const m = st.learningMission || {};
     const w = st.word || {};
     const mode = m.mode || (st.stage && st.stage.recall ? 'recall' : 'learn');
-    const label = MODE_LABEL[mode] || mode;
+    const flow = m.flow || '';
+    // 不背单词式三关的最后一关：无提示拼写——不显示音标/读一遍/提示按钮，只留「不认识，看答案」作退路。
+    const bbdcFinal = flow === 'bbdc' && mode === 'repeat' && !st.hinted;
+    let label = MODE_LABEL[mode] || mode;
+    if (flow === 'bbdc') label = mode === 'learn' ? '第 1/3 关 · 建立印象' : mode === 'recall' ? '第 2/3 关 · 遮住回忆' : mode === 'repeat' ? '第 3/3 关 · 无提示拼写' : label;
+    else if (flow === 'two') label = mode === 'learn' ? '第 1/2 关 · 建立印象' : mode === 'recall' ? '第 2/2 关 · 遮住回忆' : label;
     const isLearn = mode === 'learn' && !st.hinted;
     const key = currentKey(st);
     S.shown = key;
@@ -837,11 +871,19 @@
         '<p class="hint-line">先看一遍，再在下面把这个单词拼写出来；按 Enter 提交。</p>';
     } else {
       const revealed = st.hinted && st.prompt && /^[A-Za-z][A-Za-z' -]*$/.test(String(st.prompt));
+      const subTip = bbdcFinal
+        ? '最后一关 · 无提示拼写：只凭中文释义写出单词，答对即学完本词。'
+        : (flow === 'bbdc' && mode === 'recall')
+          ? '第 2 关：遮住英文，看中文释义写出单词，按 Enter 提交。'
+          : mode === 'recall' ? '根据中文释义写出英文单词，按 Enter 提交。'
+            : mode === 'repeat' ? (flow === 'bbdc' ? '第 3 关：无提示拼写，只凭中文释义写出单词，答对即学完本词。' : '再根据中文释义拼写一次，答对即通过本组。')
+              : '把刚才看过的单词再拼写一遍，按 Enter 提交。';
       promptHtml =
         '<div class="prompt-zh">' + esc(w.meaning || st.prompt || '') + '</div>' +
-        '<div class="phonetic recall-phonetic">' + (w.phonetic ? '<span>' + esc(w.phonetic) + '</span>' : '') +
-          '<button type="button" class="speak" id="speak-btn">读一遍</button></div>' +
-        '<div class="sub-tip">' + (mode === 'recall' ? '根据中文释义写出英文单词，按 Enter 提交。' : mode === 'repeat' ? '再根据中文释义拼写一次，答对即通过本组。' : '把刚才看过的单词再拼写一遍，按 Enter 提交。') + '</div>' +
+        (bbdcFinal ? '' :
+          '<div class="phonetic recall-phonetic">' + (w.phonetic ? '<span>' + esc(w.phonetic) + '</span>' : '') +
+            '<button type="button" class="speak" id="speak-btn">读一遍</button></div>') +
+        '<div class="sub-tip">' + subTip + '</div>' +
         (revealed ? '<div class="revealed">' + esc(st.prompt) + '</div><p class="hint-line">已公布答案，照抄一遍即可继续（本词记为有提示）。</p>' : '');
     }
 
@@ -871,8 +913,8 @@
         '<button type="submit" id="submit-btn"' + (locked ? ' disabled' : '') + '>提交</button>' +
       '</form>' +
       '<div class="study-actions">' +
-        '<button type="button" class="ghost btn" style="border-color:transparent;background:none;color:var(--muted)" id="hint-btn"' + (locked || st.hinted ? ' disabled' : '') + '>提示</button>' +
-        '<button type="button" class="ghost btn" style="border-color:transparent;background:none;color:var(--muted)" id="reveal-btn"' + (locked || st.hinted ? ' disabled' : '') + '>不认识，看答案</button>' +
+        (bbdcFinal ? '' : '<button type="button" class="ghost btn" style="border-color:transparent;background:none;color:var(--muted)" id="hint-btn"' + (locked || st.hinted ? ' disabled' : '') + '>提示</button>') +
+        '<button type="button" class="ghost btn" style="border-color:transparent;background:none;color:var(--muted)' + (bbdcFinal ? ';margin-left:auto' : '') + '" id="reveal-btn"' + (locked || st.hinted ? ' disabled' : '') + '>不认识，看答案</button>' +
       '</div>' +
       '<div class="tip">倒计时归零会遭到攻击；在归零前拼写出来。</div>' +
       '<div id="pause-mask" class="pause-mask"' + (S.paused ? '' : ' hidden') + '>' +

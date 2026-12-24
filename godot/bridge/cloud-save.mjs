@@ -4,6 +4,7 @@ import {CUSTOM_BOOK_ID,hasCustomBook} from './custom-book.mjs';
 import {migrateRecruitment} from './recruitment.mjs';
 import {migrateProgression} from './progression.mjs';
 import {ANSWER_MODES} from './choice-questions.mjs';
+import {LEARN_MODES,learnModeOf} from './study-mission.mjs';
 import {parseBackup} from '../legacy/packages/client/src/academy/learning-core.ts';
 
 export const CLOUD_SCHEMA='liuxiaoyan-action/save';
@@ -19,9 +20,11 @@ export function restoreCloudSave(bundle,options){
   if(id!==CUSTOM_BOOK_ID||!profile.notebook?.customBookLocal)requireBook(id,profile);
   if(![5,10,15].includes(study.settings.batch)||![5,10,20,30].includes(study.settings.goal))throw Error('学习计划无法识别。');
   if(study.settings.answerMode!==undefined&&!Object.hasOwn(ANSWER_MODES,study.settings.answerMode))throw Error('答题方式无法识别。');
+  if(study.settings.learnMode!==undefined&&!Object.hasOwn(LEARN_MODES,study.settings.learnMode))throw Error('学习模式无法识别。');
   const session=new Session(undefined,options);
   session.study.data=structuredClone(study);
   session.study.data.settings.answerMode??='spelling';
+  session.study.data.settings.learnMode=learnModeOf(session.study.data.settings.learnMode);
   if(!Object.hasOwn(WORD_DIFFICULTIES,session.study.data.settings.difficulty))session.study.data.settings.difficulty='all';
   session.study.data.settings.selectedBook=id;
   session.bookSettings={selected:id===CUSTOM_BOOK_ID&&!hasCustomBook(profile)?'cet4':id,recall:!!bundle.bookSettings?.recall};

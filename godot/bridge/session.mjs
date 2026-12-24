@@ -186,7 +186,7 @@ export class Session {
     this.startBook(id,recall,selected.settings.source==='saved',difficulty);this.pool=pool;
     this.stage={...this.stage,studyMode:true,name:selected.settings.source==='saved'?selected.sourceLabel:requireBook(id,this.profile).name+' · '+selected.sourceLabel,region:'学习行动'};
     this.id='study:'+id+':'+randomUUID();
-    this.mission=new StudyMission(pool,recall,this.stage.answerMode);
+    this.mission=new StudyMission(pool,recall,this.stage.answerMode,this.study.data.settings.learnMode);
     this.lesson={total:Math.max(this.mission.items.length,this.mission.plannedTotal),completed:0,wave:1,source:selected.settings.source,recall,words:pool.map(w=>w.id)};
   }
   favorites(){
@@ -371,9 +371,22 @@ export class Session {
           this.mission.record(this.index,this.lastAnswer);
           this.lesson.total=Math.max(this.mission.items.length,this.mission.plannedTotal);
           if(success&&!choiceAnswer){
-            const p=this.mission.progress[this.word.id],passes=this.mission.recallPasses;
-            const progress=passes>1?' · 本组通过 '+Math.min(p.passes,passes)+'/'+passes+' 次':'';
-            this.lastAnswer.message=this.lastAnswer.independent?((this.lastAnswer.accepted?'独立回忆成功 · 复习排期已更新':'本局回忆成功 · 长期复习排期保留')+progress):this.recalling?(this.mission.items.slice(this.index+1).some(x=>x.word.id===this.word.id)?'已校正拼写 · 稍后再遮住答案复测':'本词仍需巩固 · 保留后续复习任务'):'建立印象完成 · 稍后进入独立回忆';
+            const m=this.mission,p=m.progress[this.word.id],passes=m.recallPasses;
+            if(m.flow==='bbdc'||m.flow==='two'){
+              // 关卡制（三关 / 两遍）：每个词按固定关卡一步步走完，过关反馈写清「第几关 / 共几关」。
+              const stageN=m.stageNumber(this.index),total=m.stagesPerWord,independent=!!this.lastAnswer.independent,mode=m.item(this.index).mode;
+              if(mode==='learn')this.lastAnswer.message='第 1/'+total+' 关建立印象完成 · 接着遮住回忆本词';
+              else if(stageN>=total)this.lastAnswer.message=independent
+                ?(m.flow==='bbdc'?'第 '+total+'/'+total+' 关无提示拼写通过 · 本词学完，已进入复习队列':'第 '+total+'/'+total+' 关遮住回忆通过 · 本词学完，已进入复习队列')
+                :'已看答案拼对 · 本词学完，稍后安排复习';
+              else this.lastAnswer.message='第 '+stageN+'/'+total+' 关通过'+(independent?'':' · 已看答案拼对')+' · 继续下一关';
+            }else{
+              const progress=passes>1?' · 本组通过 '+Math.min(p.passes,passes)+'/'+passes+' 次':'';
+              this.lastAnswer.message=this.lastAnswer.independent?((this.lastAnswer.accepted?'独立回忆成功 · 复习排期已更新':'本局回忆成功 · 长期复习排期保留')+progress):this.recalling?(m.items.slice(this.index+1).some(x=>x.word.id===this.word.id)?'已校正拼写 · 稍后再遮住答案复测':'本词仍需巩固 · 保留后续复习任务'):'建立印象完成 · 稍后进入独立回忆';
+            }
+          }else if(!success&&!choiceAnswer&&(this.mission.flow==='bbdc'||this.mission.flow==='two')){
+            // 关卡制答错：原地重拼这一关，不会另排复测，所以不提示“稍后还会安排回忆”。
+            this.lastAnswer.message='校对拼写后再试；这一关拼对才能过。';
           }
         }
         this.memoryWord=this.word.id;
