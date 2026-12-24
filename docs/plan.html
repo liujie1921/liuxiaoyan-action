@@ -432,7 +432,10 @@ footer a{color:var(--ink-2)}
         <p>你指定的 100 节词汇课原播放列表「英语能力突破 · 100个句子记完7000个雅思单词」，每节约 8–19 分钟；每天表格里的「第 N 节」都直接链到那一节视频。每课理解例句、挑 10–15 个之前不熟悉的词组做主动回忆，第二天复习、周末回测；不追求每节 70 词全会拼写——7000 是课程覆盖口径，不等于学完就掌握 7000 词。</p>
         <div class="res-grid">
           <a class="res" href="https://www.youtube.com/playlist?list=PLH8j2mKj10K1G7XjDvaG2hMXwNv36CioN" target="_blank" rel="noopener"><div class="res-t">词汇视频原播放列表 <span class="arrow">↗</span></div><div class="res-d">英语能力突破 · 100 个句子记完 7000 个雅思单词 · 共 100 节</div><div class="res-h">youtube.com</div></a>
-          <a class="res" href="https://takeielts.britishcouncil.org/prepare/ielts-free-practice-mock-tests/academic" target="_blank" rel="noopener"><div class="res-t">英国文化教育协会官方 Academic 练习 <span class="arrow">↗</span></div><div class="res-d">按听力、阅读、写作、口语选题；听力首次不暂停，阅读限时定位，口语录音后重答。已做过的题只用于复盘。</div><div class="res-h">takeielts.britishcouncil.org</div></a>
+          <a class="res" href="https://www.chinaielts.org/prepare/ielts-practice-tests/mocks-academic" target="_blank" rel="noopener"><div class="res-t">中国雅思官网 · 学术类四科模拟题 <span class="arrow">↗</span></div><div class="res-d">中文入口，含听力、阅读、写作和口语练习及答案。已做过的题只用于复盘。</div><div class="res-h">chinaielts.org</div></a>
+          <a class="res" href="https://ielts.idp.com/prepare/academic-and-ukvi/reading/practice-test" target="_blank" rel="noopener"><div class="res-t">IDP 学术类阅读练习 <span class="arrow">↗</span></div><div class="res-d">按阅读题型选择材料，限时练习、定位原文并核对答案。</div><div class="res-h">ielts.idp.com</div></a>
+          <a class="res" href="https://ielts.idp.com/prepare/academic-and-ukvi/speaking/practice-test" target="_blank" rel="noopener"><div class="res-t">IDP 口语练习 <span class="arrow">↗</span></div><div class="res-d">结合每日 Part 和主题开口录音，不背整篇模板。</div><div class="res-h">ielts.idp.com</div></a>
+          <a class="res" href="https://ielts.org/cdn/ielts-downloadable-assets/ielts-sample-tests/ielts-speaking-sample-tasks-2023.pdf" target="_blank" rel="noopener"><div class="res-t">IELTS 官方口语样题 PDF <span class="arrow">↗</span></div><div class="res-d">Part 1–3 样题，可直接下载，网络不稳定时离线练习。</div><div class="res-h">ielts.org</div></a>
           <a class="res" href="https://ielts.idp.com/prepare/free-practice-tests" target="_blank" rel="noopener"><div class="res-t">官方免费练习题（听说读写） <span class="arrow">↗</span></div><div class="res-d">IDP 官方免费 IELTS 练习题：听力、阅读、写作、口语样题；可配合周六限时测验与错因分析</div><div class="res-h">ielts.idp.com</div></a>
           <a class="res" href="https://ielts.org/take-a-test/preparation-resources/writing-test-resources" target="_blank" rel="noopener"><div class="res-t">官方写作资源 Writing test resources <span class="arrow">↗</span></div><div class="res-d">IELTS 官方 Task 1 / Task 2 范文与评分说明：Task 1 至少 150 词 / 20 分钟，Task 2 至少 250 词 / 40 分钟</div><div class="res-h">ielts.org</div></a>
           <a class="res" href="https://ielts.org/take-a-test/preparation-resources/sample-test-questions" target="_blank" rel="noopener"><div class="res-t">官方样题 Sample test questions <span class="arrow">↗</span></div><div class="res-d">IELTS 官方各科样题，用于核对题型和自测</div><div class="res-h">ielts.org</div></a>
@@ -503,18 +506,19 @@ footer a{color:var(--ink-2)}
     });
     return esc(text).replace(/第(\d+)节/g, function (m, n) { return VBYN[Number(n)] ? lessonLink(Number(n)) : m; });
   }
-  var SKILL_BASE = 'https://takeielts.britishcouncil.org/prepare/ielts-free-practice-mock-tests/academic';
+  var SKILL_BASE = 'https://ielts.idp.com/prepare/academic-and-ukvi';
+  var SPEAK_PDF = 'https://ielts.org/cdn/ielts-downloadable-assets/ielts-sample-tests/ielts-speaking-sample-tasks-2023.pdf';
   function skillLink(text) {
     var match = /^(听力|阅读|写作)[：:]/.exec(text || '');
     if (!match) return '';
     var sections = {'听力':'listening', '阅读':'reading', '写作':'writing'};
-    return ' <a class="practice-link" href="' + SKILL_BASE + '/' + sections[match[1]] + '" target="_blank" rel="noopener">官方练习 ↗</a>';
+    return ' <a class="practice-link" href="' + SKILL_BASE + '/' + sections[match[1]] + '/practice-test" target="_blank" rel="noopener">官方练习 ↗</a>';
   }
   function taskRows(d) {
     var h = '';
     h += '<div class="task t-vocab"><span class="tag tag-v">词</span><div class="tt">' + vocabHtml(d) + '</div></div>';
     h += '<div class="task t-skill"><span class="tag tag-l">听读写</span><div class="tt">' + esc(d.skill) + skillLink(d.skill) + '</div></div>';
-    h += '<div class="task t-speak"><span class="tag tag-s">说</span><div class="tt">' + esc(d.speaking) + (/^口语[：:]/.test(d.speaking) ? ' <a class="practice-link" href="' + SKILL_BASE + '/speaking" target="_blank" rel="noopener">口语样题 ↗</a>' : '') + '</div></div>';
+    h += '<div class="task t-speak"><span class="tag tag-s">说</span><div class="tt">' + esc(d.speaking) + (/^口语[：:]/.test(d.speaking) ? ' <a class="practice-link" href="' + SKILL_BASE + '/speaking/practice-test" target="_blank" rel="noopener">口语练习 ↗</a> <a class="practice-link speak-pdf" href="' + SPEAK_PDF + '" target="_blank" rel="noopener">样题 PDF ↗</a>' : '') + '</div></div>';
     return h;
   }
   function minsLabel(d) {
